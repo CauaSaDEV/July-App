@@ -1,4 +1,11 @@
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Alert,
+  Platform,
+} from "react-native";
 import { useState } from "react";
 import { useAuth } from "../../src/hooks/useAuth";
 import { useServiceCatalog } from "../../src/hooks/useServiceCatalog";
@@ -33,6 +40,26 @@ export default function Servicos() {
   }
 
   function handleDeactivate(service) {
+    const executarDesativacao = async () => {
+      try {
+        await deactivateService(service.id);
+        refetch();
+      } catch (err) {
+        // erro já mostrado pelo interceptor global
+      }
+    };
+
+    if (Platform.OS === "web") {
+      if (
+        window.confirm(
+          `Tem certeza que deseja desativar "${service.name}"? Ele deixará de aparecer como opção em novos agendamentos.`
+        )
+      ) {
+        executarDesativacao();
+      }
+      return;
+    }
+
     Alert.alert(
       "Desativar serviço",
       `Tem certeza que deseja desativar "${service.name}"? Ele deixará de aparecer como opção em novos agendamentos.`,
@@ -41,16 +68,9 @@ export default function Servicos() {
         {
           text: "Desativar",
           style: "destructive",
-          onPress: async () => {
-            try {
-              await deactivateService(service.id);
-              refetch();
-            } catch (err) {
-              // erro já mostrado pelo interceptor global
-            }
-          },
+          onPress: executarDesativacao,
         },
-      ],
+      ]
     );
   }
 
@@ -75,7 +95,6 @@ export default function Servicos() {
         paddingBottom: 0,
       }}
     >
-      {/* Se showInactive for true, renderiza O SEU COMPONENTE */}
       {showInactive ? (
         <InactiveList
           services={services}

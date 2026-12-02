@@ -19,3 +19,7 @@ export async function deactivateService(id) {
   const { data } = await api.patch(`/services/${id}/deactivate`);
   return data;
 }
+export async function activateService(id) {
+  const { data } = await api.patch(`/services/${id}/activate`);
+  return data;
+}

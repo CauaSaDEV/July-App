@@ -1,5 +1,12 @@
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from "react-native";
-import { deactivateService } from "../services/catalog"; // Ajuste para sua função de ativar, se houver
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Alert,
+  Platform,
+} from "react-native";
+import { activateService } from "../services/catalog";
 import { formatCurrency } from "../utils/date";
 import SearchableList from "./SearchableList";
 
@@ -22,6 +29,26 @@ export default function InactiveList({
     }));
 
   function handleActivate(service) {
+    const executarAtivacao = async () => {
+      try {
+        await activateService(service.id);
+        if (onRefresh) onRefresh();
+      } catch (err) {
+        // erro já mostrado pelo interceptor global
+      }
+    };
+
+    if (Platform.OS === "web") {
+      if (
+        window.confirm(
+          `Tem certeza que deseja ativar "${service.name}"? Ele irá aparecer como opção em novos agendamentos.`
+        )
+      ) {
+        executarAtivacao();
+      }
+      return;
+    }
+
     Alert.alert(
       "Ativar serviço",
       `Tem certeza que deseja ativar "${service.name}"? Ele irá aparecer como opção em novos agendamentos.`,
@@ -29,14 +56,7 @@ export default function InactiveList({
         { text: "Voltar", style: "cancel" },
         {
           text: "Ativar",
-          onPress: async () => {
-            try {
-              await deactivateService(service.id);
-              if (onRefresh) onRefresh();
-            } catch (err) {
-              // erro já mostrado pelo interceptor global
-            }
-          },
+          onPress: executarAtivacao,
         },
       ]
     );

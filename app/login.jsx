@@ -22,6 +22,14 @@ import { salvarItem, removerItem } from "../src/services/storage";
 
 const { width } = Dimensions.get("window");
 
+function exibirAlerta(titulo, mensagem) {
+  if (Platform.OS === "web") {
+    window.alert(`${titulo}\n${mensagem}`);
+  } else {
+    Alert.alert(titulo, mensagem);
+  }
+}
+
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,25 +38,24 @@ export default function Login() {
   const router = useRouter();
 
   const handleLogin = async () => {
-    if (email === "" || password === "") {
-      Alert.alert("Erro", "Por favor, preencha todos os campos.");
+    const emailLimpo = email.trim();
+
+    if (emailLimpo === "" || password === "") {
+      exibirAlerta("Erro", "Por favor, preencha todos os campos.");
       return;
     }
 
     setLoading(true);
 
     try {
-      console.log("[login] enviando requisição...");
       const response = await api.post("/auth/login", {
-        email: email,
+        email: emailLimpo,
         password: password,
       });
-      console.log("[login] resposta recebida:", JSON.stringify(response.data));
 
       const token = response.data.token;
       if (!token) {
-        console.log("[login] ATENÇÃO: token veio vazio/undefined na resposta.");
-        Alert.alert(
+        exibirAlerta(
           "Erro",
           "O servidor respondeu, mas não retornou um token válido."
         );
@@ -57,28 +64,25 @@ export default function Login() {
 
       await salvarItem("token", token);
 
-      // Funcionários (STAFF) não acessam o app: só gerentes fazem login.
       const me = await getMe();
       if (me?.role !== "MANAGER") {
         await removerItem("token");
-        Alert.alert("Acesso negado", "Apenas gerentes podem acessar o app.");
+        exibirAlerta("Acesso negado", "Apenas gerentes podem acessar o app.");
         return;
       }
 
-      console.log("[login] token salvo com sucesso, navegando para Home...");
       router.replace("/(tabs)/Home");
     } catch (error) {
-      // Erros HTTP/rede (axios) já são tratados pelo interceptor em
-      // src/services/api.js. Aqui mostramos apenas erros de outro tipo.
-      const isAxiosError = !!error?.isAxiosError;
-      console.log(
-        "[login] erro capturado:",
-        isAxiosError ? "axios" : "outro",
-        error?.response?.status,
-        error?.response?.data ?? error?.message ?? error
-      );
-      if (!isAxiosError) {
-        Alert.alert("Erro inesperado", String(error?.message ?? error));
+      const status = error?.response?.status;
+      const mensagemServidor = error?.response?.data?.message;
+
+      if (status === 401 || status === 403) {
+        exibirAlerta(
+          "Credenciais inválidas",
+          mensagemServidor || "E-mail ou senha inválidos."
+        );
+      } else if (!error?.isAxiosError) {
+        exibirAlerta("Erro inesperado", String(error?.message ?? error));
       }
     } finally {
       setLoading(false);

@@ -5,7 +5,7 @@ import { Alert, Platform } from "react-native";
 async function getStoredToken() {
   try {
     if (Platform.OS === "web") {
-      return localStorage.getItem("token")
+      return localStorage.getItem("token");
     }
     return await SecureStore.getItemAsync("token");
   } catch (err) {
@@ -15,8 +15,8 @@ async function getStoredToken() {
 }
 
 const api = axios.create({
-  baseURL: "http://192.168.114.31:8080",
-  timeout: 10000,
+  baseURL: "https://agenda-julycruz.onrender.com/",
+  timeout: 60000,
 });
 
 const notifyError = (error) => {
@@ -52,7 +52,7 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     const skip = error?.config?.skipErrorAlert;
-    
+
     const isAuthError = error?.response?.status === 401 || error?.response?.status === 403;
 
     if (!skip && !isAuthError) {

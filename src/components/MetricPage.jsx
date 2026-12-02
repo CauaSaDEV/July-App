@@ -6,7 +6,9 @@ import {
   ActivityIndicator,
   StyleSheet,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import HorizontalBarChart from "./HorizontalBarChart";
+import PieChart from "./PieChart";
 import DistributionTable from "./DistributionTable";
 
 const INK = "#12303A";
@@ -19,28 +21,6 @@ function formatUpdatedAt(date) {
   });
 }
 
-/**
- * Uma "página" do dashboard, na ordem:
- * título -> período -> cartão de total -> gráfico -> botão Ver Tabela -> status.
- *
- * @param {{
- *   title: string,
- *   headerColor: string,
- *   barColor: string,
- *   buttonColor: string,
- *   periodLabel: string,
- *   totalText: string,
- *   data: { label: string, value: number }[],
- *   labelTitle: string,
- *   valueTitle: string,
- *   integer?: boolean,
- *   formatValue?: (n: number) => string,
- *   formatTick?: (n: number) => string,
- *   loading?: boolean,
- *   error?: unknown,
- *   updatedAt?: Date | null,
- * }} props
- */
 export default function MetricPage({
   title,
   headerColor,
@@ -59,6 +39,7 @@ export default function MetricPage({
   updatedAt = null,
 }) {
   const [showTable, setShowTable] = useState(false);
+  const [chartType, setChartType] = useState("bar"); // "bar" | "pie"
   const hasData = data.length > 0;
 
   let status = "";
@@ -90,10 +71,50 @@ export default function MetricPage({
         </View>
 
         <View style={styles.chartCard}>
-          <Text style={styles.chartTitle}>Distribuição no período</Text>
-          <Text style={styles.chartSubtitle}>
-            Ordem decrescente · Desempate alfabético
-          </Text>
+          <View style={styles.chartHeaderRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.chartTitle}>Distribuição no período</Text>
+              <Text style={styles.chartSubtitle}>
+                Ordem decrescente · Desempate alfabético
+              </Text>
+            </View>
+
+            {hasData && !showTable && (
+              <View style={styles.toggleGroup}>
+                <TouchableOpacity
+                  style={[
+                    styles.toggleBtn,
+                    chartType === "bar" && { backgroundColor: barColor },
+                  ]}
+                  onPress={() => setChartType("bar")}
+                  accessibilityRole="button"
+                  accessibilityLabel="Gráfico de barras"
+                >
+                  <Ionicons
+                    name="bar-chart-outline"
+                    size={16}
+                    color={chartType === "bar" ? "#FFFFFF" : INK}
+                  />
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[
+                    styles.toggleBtn,
+                    chartType === "pie" && { backgroundColor: barColor },
+                  ]}
+                  onPress={() => setChartType("pie")}
+                  accessibilityRole="button"
+                  accessibilityLabel="Gráfico de pizza"
+                >
+                  <Ionicons
+                    name="pie-chart-outline"
+                    size={16}
+                    color={chartType === "pie" ? "#FFFFFF" : INK}
+                  />
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
 
           {loading && !hasData ? (
             <ActivityIndicator color={barColor} style={styles.loading} />
@@ -106,6 +127,12 @@ export default function MetricPage({
               data={data}
               labelTitle={labelTitle}
               valueTitle={valueTitle}
+              formatValue={formatValue}
+            />
+          ) : chartType === "pie" ? (
+            <PieChart
+              data={data}
+              baseColor={barColor}
               formatValue={formatValue}
             />
           ) : (
@@ -208,6 +235,12 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 16,
   },
+  chartHeaderRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    marginBottom: 16,
+  },
   chartTitle: {
     fontSize: 16,
     fontWeight: "700",
@@ -217,7 +250,18 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: "#5C6B71",
     marginTop: 2,
-    marginBottom: 16,
+  },
+  toggleGroup: {
+    flexDirection: "row",
+    backgroundColor: "#E6ECEE",
+    borderRadius: 10,
+    padding: 3,
+    marginLeft: 8,
+  },
+  toggleBtn: {
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 8,
   },
   loading: {
     marginVertical: 24,
