@@ -78,8 +78,8 @@ export default function Login() {
 
       if (status === 401 || status === 403) {
         exibirAlerta(
-          "Credenciais inválidas",
-          mensagemServidor || "E-mail ou senha inválidos."
+          "E-mail ou senha incorretos.",
+          mensagemServidor 
         );
       } else if (!error?.isAxiosError) {
         exibirAlerta("Erro inesperado", String(error?.message ?? error));
@@ -100,10 +100,6 @@ export default function Login() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.formBox}>
-          <Image
-            source={require("../assets/favicon.png")}
-            style={styles.logo}
-          />
           <Text style={styles.title}>Login</Text>
 
           <Text style={styles.label}>E-mail</Text>

@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginRight: 12,
   },
-  avatarText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
+  avatarText: { color: "#000000", fontWeight: "bold", fontSize: 16 },
   name: { fontSize: 15, fontWeight: "600", color: "#333" },
   detail: { fontSize: 13, color: "#666", marginTop: 2 },
   detailMuted: { fontSize: 12, color: "#999", marginTop: 1 },

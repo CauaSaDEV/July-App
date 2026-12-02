@@ -374,7 +374,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#E8F8EE",
   },
 
-  /* BOTÃO PRINCIPAL */
   fab: {
     position: "absolute",
     right: 24,
@@ -394,7 +393,7 @@ const styles = StyleSheet.create({
   },
   fabText: { color: "#fff", fontSize: 30, lineHeight: 32 },
 
-  /* MENU EM LEQUE */
+  
   backdrop: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 5,

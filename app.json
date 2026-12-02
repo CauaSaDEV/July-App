@@ -26,6 +26,16 @@
       "expo-status-bar",
       "@react-native-community/datetimepicker",
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "0cc87953-7d90-4e19-bff8-699ff5520f98"
+      }
+    }
   }
 }

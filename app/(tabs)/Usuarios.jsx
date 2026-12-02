@@ -6,6 +6,7 @@ import { activateUser, deactivateUser } from "../../src/services/users";
 import SearchableList from "../../src/components/SearchableList";
 import UserFormModal from "../../src/components/UseFormModal";
 import ResetPasswordModal from "../../src/components/ResetPasswordModal";
+import { colorFromString } from "../../src/utils/randomColor";
 
 const ROLE_LABELS = {
   MANAGER: "Gerente",
@@ -88,28 +89,29 @@ export default function Usuarios() {
           return (
             <View style={[styles.row, inactive && styles.rowInactive]}>
               <View style={styles.rowHeader}>
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>{item.name?.[0]?.toUpperCase() ?? "?"}</Text>
-              </View>
-
-              <View style={{ flex: 1 }}>
-                <View style={styles.nameRow}>
-                  <Text style={styles.name}>{item.name}</Text>
-                  {isSelf && <Text style={styles.selfTag}>(você)</Text>}
+                <View style={[styles.avatar, { backgroundColor: colorFromString(item.name) }]}>
+                  <Text style={[styles.avatarText, { color: "#000000" }]}>
+                    {item.name?.[0]?.toUpperCase() ?? "?"}
+                  </Text>
                 </View>
-                <Text style={styles.detail}>{item.email}</Text>
-                <View style={styles.badges}>
-                  <View style={styles.roleBadge}>
-                    <Text style={styles.roleBadgeText}>{ROLE_LABELS[item.role] ?? item.role}</Text>
+
+                <View style={{ flex: 1 }}>
+                  <View style={styles.nameRow}>
+                    <Text style={styles.name}>{item.name}</Text>
+                    {isSelf && <Text style={styles.selfTag}>(você)</Text>}
                   </View>
-                  {inactive && (
-                    <View style={styles.inactiveBadge}>
-                      <Text style={styles.inactiveBadgeText}>Inativo</Text>
+                  <Text style={styles.detail}>{item.email}</Text>
+                  <View style={styles.badges}>
+                    <View style={styles.roleBadge}>
+                      <Text style={styles.roleBadgeText}>{ROLE_LABELS[item.role] ?? item.role}</Text>
                     </View>
-                  )}
+                    {inactive && (
+                      <View style={styles.inactiveBadge}>
+                        <Text style={styles.inactiveBadgeText}>Inativo</Text>
+                      </View>
+                    )}
+                  </View>
                 </View>
-              </View>
-
               </View>
 
               <View style={styles.actionsRow}>

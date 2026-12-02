@@ -501,7 +501,7 @@ export default function Financeiro() {
         {/* HEADER */}
         <View style={styles.header}>
           <View style={styles.titleRow}>
-            <Text style={styles.title}>Relatorio</Text>
+            <Text style={styles.title}>Relatório</Text>
             <TouchableOpacity
               style={styles.eyeButton}
               onPress={() => setShowValues((prev) => !prev)}
