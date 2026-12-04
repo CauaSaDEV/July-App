@@ -66,7 +66,9 @@ export default function Home() {
   const loadClients = useCallback(async () => {
     try {
       const res = await getClients();
-      setClients(res.map((c) => ({ id: c.id, phone: c.phone })));
+      setClients(
+        res.map((c) => ({ id: c.id, phone: c.phone, notes: c.notes }))
+      );
     } catch (err) {
       // Tratado via interceptor da API
     }
@@ -84,11 +86,11 @@ export default function Home() {
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      await Promise.all([refetchAuth?.(), refetchData?.()]);
+      await Promise.all([refetchAuth?.(), refetchData?.(), loadClients()]);
     } finally {
       setRefreshing(false);
     }
-  }, [refetchAuth, refetchData]);
+  }, [refetchAuth, refetchData, loadClients]);
 
   function toggleMenu() {
     const toValue = menuOpen ? 0 : 1;
@@ -141,6 +143,11 @@ export default function Home() {
     if (direct) return direct;
     const clientId = item.clientId ?? item.client?.id;
     return clients.find((c) => c.id === clientId)?.phone;
+  }
+
+  function getClientNotes(item) {
+    const clientId = item.clientId ?? item.client?.id;
+    return clients.find((c) => c.id === clientId)?.notes;
   }
 
   function lembrarPeloWhatsApp(item) {
@@ -239,222 +246,242 @@ export default function Home() {
 
       {/* Cabeçalho fixo, acima do backdrop */}
       <View style={[styles.header, { padding: width * 0.05 }]}>
-      <View style={styles.welcomeBox}>
-        <Text style={styles.title}>Olá, {firstName}💅🏻</Text>
-        {user?.role && (
-          <Text style={styles.roleTag}>
-            {ROLE_LABELS[user.role] ?? user.role}
-          </Text>
-        )}
-
-        {FAN_ITEMS.map((item) => {
-          const translateX = menuAnim.interpolate({
-            inputRange: [0, 1],
-            outputRange: [0, item.x],
-          });
-          const translateY = menuAnim.interpolate({
-            inputRange: [0, 1],
-            outputRange: [0, item.y],
-          });
-          const scale = menuAnim.interpolate({
-            inputRange: [0, 1],
-            outputRange: [0.3, 1],
-          });
-
-          return (
-            <Animated.View
-              key={item.key}
-              pointerEvents={menuOpen ? 'auto' : 'none'}
-              style={[
-                styles.fanItem,
-                {
-                  opacity: menuAnim,
-                  transform: [{ translateX }, { translateY }, { scale }],
-                },
-              ]}
-            >
-              <TouchableOpacity
-                style={[
-                  styles.fanButton,
-                  item.danger && styles.fanButtonDanger,
-                ]}
-                onPress={item.onPress}
-                activeOpacity={0.8}
-              >
-                <Ionicons
-                  name={item.icon}
-                  size={20}
-                  color={item.danger ? '#fff' : '#9E7B92'}
-                />
-              </TouchableOpacity>
-              <Text style={styles.fanLabel}>{item.label}</Text>
-            </Animated.View>
-          );
-        })}
-
-        <TouchableOpacity
-          style={styles.gearButton}
-          onPress={toggleMenu}
-          activeOpacity={0.8}
-        >
-          <Animated.View
-            style={{
-              transform: [
-                {
-                  rotate: menuAnim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: ['0deg', '90deg'],
-                  }),
-                },
-              ],
-            }}
-          >
-            <Ionicons name="settings-outline" size={22} color="#9E7B92" />
-          </Animated.View>
-        </TouchableOpacity>
-      </View>
-      </View>
-
-    <ScrollView
-      style={{ backgroundColor: '#ffffff' }}
-      contentContainerStyle={[styles.container, { paddingHorizontal: width * 0.05, paddingBottom: width * 0.05 }]}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-          tintColor="#CE9DBB"
-        />
-      }
-    >
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <TouchableOpacity
-            style={styles.titleTrigger}
-            onPress={() => setPeriodOpen((prev) => !prev)}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.sectionTitle}>
-              {PERIOD_OPTIONS.find((o) => o.key === viewMode)?.title}
+        <View style={styles.welcomeBox}>
+          <Text style={styles.title}>Olá, {firstName}💅🏻</Text>
+          {user?.role && (
+            <Text style={styles.roleTag}>
+              {ROLE_LABELS[user.role] ?? user.role}
             </Text>
-            <Text style={styles.dropdownArrow}>{periodOpen ? '▲' : '▼'}</Text>
-          </TouchableOpacity>
+          )}
 
-          {periodOpen && (
-            <View style={styles.dropdownList}>
-              {PERIOD_OPTIONS.map((item, index) => {
-                const isActive = viewMode === item.key;
-                const isLast = index === PERIOD_OPTIONS.length - 1;
-                return (
-                  <TouchableOpacity
-                    key={item.key}
-                    style={[
-                      styles.dropdownItem,
-                      isActive && styles.dropdownItemActive,
-                      isLast && { borderBottomWidth: 0 },
-                    ]}
-                    onPress={() => {
-                      setViewMode(item.key);
-                      setPeriodOpen(false);
-                    }}
-                  >
-                    <Text
+          {FAN_ITEMS.map((item) => {
+            const translateX = menuAnim.interpolate({
+              inputRange: [0, 1],
+              outputRange: [0, item.x],
+            });
+            const translateY = menuAnim.interpolate({
+              inputRange: [0, 1],
+              outputRange: [0, item.y],
+            });
+            const scale = menuAnim.interpolate({
+              inputRange: [0, 1],
+              outputRange: [0.3, 1],
+            });
+
+            return (
+              <Animated.View
+                key={item.key}
+                pointerEvents={menuOpen ? 'auto' : 'none'}
+                style={[
+                  styles.fanItem,
+                  {
+                    opacity: menuAnim,
+                    transform: [{ translateX }, { translateY }, { scale }],
+                  },
+                ]}
+              >
+                <TouchableOpacity
+                  style={[
+                    styles.fanButton,
+                    item.danger && styles.fanButtonDanger,
+                  ]}
+                  onPress={item.onPress}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons
+                    name={item.icon}
+                    size={20}
+                    color={item.danger ? '#fff' : '#9E7B92'}
+                  />
+                </TouchableOpacity>
+                <Text style={styles.fanLabel}>{item.label}</Text>
+              </Animated.View>
+            );
+          })}
+
+          <TouchableOpacity
+            style={styles.gearButton}
+            onPress={toggleMenu}
+            activeOpacity={0.8}
+          >
+            <Animated.View
+              style={{
+                transform: [
+                  {
+                    rotate: menuAnim.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: ['0deg', '90deg'],
+                    }),
+                  },
+                ],
+              }}
+            >
+              <Ionicons name="settings-outline" size={22} color="#9E7B92" />
+            </Animated.View>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <ScrollView
+        style={{ backgroundColor: '#ffffff' }}
+        contentContainerStyle={[
+          styles.container,
+          { paddingHorizontal: width * 0.05, paddingBottom: width * 0.05 },
+        ]}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#CE9DBB"
+          />
+        }
+      >
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <TouchableOpacity
+              style={styles.titleTrigger}
+              onPress={() => setPeriodOpen((prev) => !prev)}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.sectionTitle}>
+                {PERIOD_OPTIONS.find((o) => o.key === viewMode)?.title}
+              </Text>
+              <Text style={styles.dropdownArrow}>{periodOpen ? '▲' : '▼'}</Text>
+            </TouchableOpacity>
+
+            {periodOpen && (
+              <View style={styles.dropdownList}>
+                {PERIOD_OPTIONS.map((item, index) => {
+                  const isActive = viewMode === item.key;
+                  const isLast = index === PERIOD_OPTIONS.length - 1;
+                  return (
+                    <TouchableOpacity
+                      key={item.key}
                       style={[
-                        styles.dropdownItemText,
-                        isActive && styles.dropdownItemTextActive,
+                        styles.dropdownItem,
+                        isActive && styles.dropdownItemActive,
+                        isLast && { borderBottomWidth: 0 },
                       ]}
+                      onPress={() => {
+                        setViewMode(item.key);
+                        setPeriodOpen(false);
+                      }}
                     >
-                      {item.label}
-                    </Text>
-                    {isActive && <Text style={styles.dropdownCheck}>✓</Text>}
-                  </TouchableOpacity>
-                );
-              })}
+                      <Text
+                        style={[
+                          styles.dropdownItemText,
+                          isActive && styles.dropdownItemTextActive,
+                        ]}
+                      >
+                        {item.label}
+                      </Text>
+                      {isActive && <Text style={styles.dropdownCheck}>✓</Text>}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            )}
+          </View>
+
+          {dataLoading ? (
+            <ActivityIndicator
+              size="small"
+              color="#CE9DBB"
+              style={{ marginTop: 10 }}
+            />
+          ) : nextAppointments.length === 0 ? (
+            <View style={styles.emptyCard}>
+              <Text style={styles.emptyText}>{EMPTY_MESSAGES[viewMode]}</Text>
             </View>
+          ) : (
+            nextAppointments.map((appt, index) => {
+              const clientName =
+                appt.clientName || appt.client?.name || 'Cliente';
+              const serviceName =
+                appt.serviceName ||
+                appt.service?.name ||
+                appt.serviceItem?.name ||
+                'Serviço não informado';
+              const staffName = appt.staffName || appt.staff?.name;
+              const clientNotes = getClientNotes(appt);
+
+              return (
+                <View key={appt.id ?? index} style={styles.appointmentCard}>
+                  <TouchableOpacity
+                    style={styles.whatsBtn}
+                    onPress={() => lembrarPeloWhatsApp(appt)}
+                    disabled={submitting}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  >
+                    <Ionicons name="logo-whatsapp" size={22} color="#25D366" />
+                  </TouchableOpacity>
+
+                  <View style={styles.appointmentHeader}>
+                    <View style={styles.appointmentTimeBox}>
+                      <Text style={styles.appointmentTime}>
+                        {formatTime(appt.startAt)}
+                      </Text>
+                      <Text style={styles.appointmentDay}>
+                        {formatWeekdayDate(appt.startAt)}
+                      </Text>
+                    </View>
+
+                    <View style={styles.appointmentInfo}>
+                      <Text style={styles.appointmentClient}>{clientName}</Text>
+                      <Text style={styles.appointmentDetail}>{serviceName}</Text>
+                      {!!staffName && (
+                        <Text style={styles.appointmentDetail}>
+                          Profissional: {staffName}
+                        </Text>
+                      )}
+
+                      {!!appt.notes && (
+                        <Text style={styles.appointmentNotes} numberOfLines={2}>
+                          {appt.notes}
+                        </Text>
+                      )}
+
+                      {!!clientNotes && (
+                        <Text
+                          style={styles.appointmentClientNotes}
+                          numberOfLines={2}
+                        >
+                          Cliente: {clientNotes}
+                        </Text>
+                      )}
+                    </View>
+                  </View>
+
+                  <View style={styles.actionsRow}>
+                    <TouchableOpacity
+                      style={styles.cancelButton}
+                      onPress={() => handleCancelAppointment(appt.id)}
+                      disabled={submitting}
+                    >
+                      <Text style={styles.cancelText}>Cancelar</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.finishButton}
+                      onPress={() => setSelectedApptToFinish(appt)}
+                      disabled={submitting}
+                    >
+                      <Text style={styles.finishText}>Finalizar</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              );
+            })
           )}
         </View>
 
-        {dataLoading ? (
-          <ActivityIndicator
-            size="small"
-            color="#CE9DBB"
-            style={{ marginTop: 10 }}
-          />
-        ) : nextAppointments.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyText}>{EMPTY_MESSAGES[viewMode]}</Text>
-          </View>
-        ) : (
-          nextAppointments.map((appt, index) => {
-            const clientName = appt.clientName || appt.client?.name || 'Cliente';
-            const serviceName =
-              appt.serviceName ||
-              appt.service?.name ||
-              appt.serviceItem?.name ||
-              'Serviço não informado';
-            const staffName = appt.staffName || appt.staff?.name;
-
-            return (
-              <View key={appt.id ?? index} style={styles.appointmentCard}>
-                <TouchableOpacity
-                  style={styles.whatsBtn}
-                  onPress={() => lembrarPeloWhatsApp(appt)}
-                  disabled={submitting}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                >
-                  <Ionicons name="logo-whatsapp" size={22} color="#25D366" />
-                </TouchableOpacity>
-
-                <View style={styles.appointmentHeader}>
-                  <View style={styles.appointmentTimeBox}>
-                    <Text style={styles.appointmentTime}>
-                      {formatTime(appt.startAt)}
-                    </Text>
-                    <Text style={styles.appointmentDay}>
-                      {formatWeekdayDate(appt.startAt)}
-                    </Text>
-                  </View>
-
-                  <View style={styles.appointmentInfo}>
-                    <Text style={styles.appointmentClient}>{clientName}</Text>
-                    <Text style={styles.appointmentDetail}>{serviceName}</Text>
-                    {!!staffName && (
-                      <Text style={styles.appointmentDetail}>
-                        Profissional: {staffName}
-                      </Text>
-                    )}
-                  </View>
-                </View>
-
-                <View style={styles.actionsRow}>
-                  <TouchableOpacity
-                    style={styles.cancelButton}
-                    onPress={() => handleCancelAppointment(appt.id)}
-                    disabled={submitting}
-                  >
-                    <Text style={styles.cancelText}>Cancelar</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={styles.finishButton}
-                    onPress={() => setSelectedApptToFinish(appt)}
-                    disabled={submitting}
-                  >
-                    <Text style={styles.finishText}>Finalizar</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            );
-          })
-        )}
-      </View>
-
-      <FinishAppointmentModal
-        visible={!!selectedApptToFinish}
-        appointment={selectedApptToFinish}
-        onClose={() => setSelectedApptToFinish(null)}
-        onConfirm={handleConfirmFinish}
-      />
-    </ScrollView>
+        <FinishAppointmentModal
+          visible={!!selectedApptToFinish}
+          appointment={selectedApptToFinish}
+          onClose={() => setSelectedApptToFinish(null)}
+          onConfirm={handleConfirmFinish}
+        />
+      </ScrollView>
     </View>
   );
 }
@@ -610,6 +637,17 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   appointmentDetail: {
+    fontSize: 12,
+    color: '#888',
+    marginTop: 2,
+  },
+  appointmentNotes: {
+    fontSize: 12,
+    color: '#9E7B92',
+    fontStyle: 'italic',
+    marginTop: 4,
+  },
+  appointmentClientNotes: {
     fontSize: 12,
     color: '#888',
     marginTop: 2,

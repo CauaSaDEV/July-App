@@ -45,38 +45,20 @@ export function useHomeData(role, viewMode = "WEEK") {
 
   const safeWeek = Array.isArray( periodAppointments) ? periodAppointments : [];
 
-  // Só os de hoje -> usados nos cards "hoje"
   const today = todayDateKey();
   const todayAppointments = safeWeek.filter(
     (a) => a?.startAt && toDateKey(a.startAt) === today,
   );
 
-  const scheduledCount = todayAppointments.filter(
-    (a) => a?.status === "SCHEDULED",
-  ).length;
-  const doneCount = todayAppointments.filter(
-    (a) => a?.status === "DONE",
-  ).length;
-  const canceledCount = todayAppointments.filter(
-    (a) => a?.status === "CANCELED",
-  ).length;
-  const pendingCount = todayAppointments.filter(
-    (a) => a?.status === "PENDING",
-  ).length;
-
-  // Semana inteira -> usada na lista da semana
+  
   const nextAppointments = safeWeek
     .filter((a) => a?.status === "SCHEDULED")
     .sort((a, b) => new Date(a?.startAt) - new Date(b?.startAt));
 
   return {
-    appointments: todayAppointments, // mantém o nome para não quebrar a Home
+    appointments: todayAppointments, 
     weekAppointments: safeWeek,
     nextAppointments,
-    scheduledCount,
-    doneCount,
-    canceledCount,
-    pendingCount,
     loading,
     error,
     role,

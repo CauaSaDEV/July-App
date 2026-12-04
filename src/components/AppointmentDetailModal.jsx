@@ -1,4 +1,4 @@
- import { useState } from "react";
+import { useState } from "react";
 import {
   Modal,
   View,
@@ -10,7 +10,6 @@ import {
   StyleSheet,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { cancelAppointment } from "../services/appointments";
 import { formatTime } from "../utils/date";
 
 const STATUS_CONFIG = {
@@ -35,7 +34,8 @@ export default function AppointmentDetailModal({
   visible,
   appointment,
   onClose,
-  onChanged,
+  onCancel,
+  onEdit,
   isManager,
 }) {
   const [loading, setLoading] = useState(false);
@@ -72,8 +72,7 @@ export default function AppointmentDetailModal({
   async function executeCancel() {
     setLoading(true);
     try {
-      await cancelAppointment(appointment.id);
-      onChanged();
+      await onCancel(appointment.id);
       onClose();
     } catch (err) {
       // Erro tratado pelo interceptor global da API
@@ -156,6 +155,22 @@ export default function AppointmentDetailModal({
 
           {/* Ações */}
           <View style={styles.actionsContainer}>
+            {appointment.status === "SCHEDULED" && (
+              <TouchableOpacity
+                style={[styles.editButton, loading && styles.disabledButton]}
+                onPress={() => onEdit?.(appointment)}
+                disabled={loading}
+              >
+                <Ionicons
+                  name="create-outline"
+                  size={18}
+                  color="#fff"
+                  style={styles.cancelIcon}
+                />
+                <Text style={styles.cancelButtonText}>Editar agendamento</Text>
+              </TouchableOpacity>
+            )}
+
             {appointment.status === "SCHEDULED" && (
               <TouchableOpacity
                 style={[styles.cancelButton, loading && styles.disabledButton]}
@@ -286,6 +301,15 @@ const styles = StyleSheet.create({
   },
   actionsContainer: {
     marginTop: 16,
+  },
+  editButton: {
+    backgroundColor: "#D1779F",
+    paddingVertical: 12,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 14,
+    marginBottom: 8,
   },
   cancelButton: {
     backgroundColor: "#FF6B6B",

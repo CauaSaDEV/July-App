@@ -18,11 +18,7 @@ import {
 } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import SelectModal from "./SelectModal";
-import { getClients } from "../services/clients";
-import { getServiceCatalog } from "../services/catalog";
-import { getUsers } from "../services/users";
-import { createAppointment } from "../services/appointments";
-import { combineDateAndTime, formatTime } from "../utils/date";
+import { formatTime } from "../utils/date";
 
 const SCREEN_HEIGHT = Dimensions.get("window").height;
 const COLLAPSED_HEIGHT = SCREEN_HEIGHT * 0.75;
@@ -32,6 +28,20 @@ function defaultTime(hours, minutes) {
     const d = new Date();
     d.setHours(hours, minutes, 0, 0);
     return d;
+}
+
+// "2026-12-03" -> Date (meia-noite local)
+function keyToDate(key) {
+    const [y, m, d] = key.split("-").map(Number);
+    return new Date(y, m - 1, d);
+}
+
+// Date -> "2026-12-03" (data local, sem problema de fuso)
+function dateToKey(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
 }
 
 function Field({ label, value, placeholder, onPress }) {
@@ -64,24 +74,27 @@ export default function AppointmentFormModal({
     visible,
     onClose,
     dateKey,
-    isManager,
     currentUser,
-    onCreated,
+    appointment = null,
+    clients = [],
+    services = [],
+    staffList = [],
+    loadingOptions = false,
+    onSave,
 }) {
-    const [clients, setClients] = useState([]);
-    const [staffList, setStaffList] = useState([]);
-    const [services, setServices] = useState([]);
-    const [loadingOptions, setLoadingOptions] = useState(false);
+    const isEditing = !!appointment;
 
     const [client, setClient] = useState(null);
     const [staff, setStaff] = useState(null);
     const [service, setService] = useState(null);
+    const [date, setDate] = useState(keyToDate(dateKey));
     const [startTime, setStartTime] = useState(defaultTime(9, 0));
     const [endTime, setEndTime] = useState(defaultTime(10, 0));
     const [notes, setNotes] = useState("");
     const [submitting, setSubmitting] = useState(false);
 
     const [pickerOpen, setPickerOpen] = useState(null);
+    // "start" | "end" | "date" | null
     const [timePicker, setTimePicker] = useState(null);
 
     const modalHeight = useRef(new Animated.Value(COLLAPSED_HEIGHT)).current;
@@ -138,126 +151,92 @@ export default function AppointmentFormModal({
 
         isExpanded.current = false;
         modalHeight.setValue(COLLAPSED_HEIGHT);
+        setTimePicker(null);
 
-        setClient(null);
-        setService(null);
-        setNotes("");
-        setStartTime(defaultTime(9, 0));
-        setEndTime(defaultTime(10, 0));
-
-        if (currentUser) {
-            setStaff({ id: currentUser.id, label: currentUser.name });
+        if (appointment) {
+            setClient({ id: appointment.clientId, label: appointment.clientName });
+            setStaff({ id: appointment.staffId, label: appointment.staffName });
+            setService(
+                appointment.serviceItemId
+                    ? { id: appointment.serviceItemId, label: appointment.serviceName }
+                    : null
+            );
+            setNotes(appointment.notes ?? "");
+            setDate(new Date(appointment.startAt));
+            setStartTime(new Date(appointment.startAt));
+            setEndTime(new Date(appointment.endAt));
         } else {
-            setStaff(null);
+            setClient(null);
+            setService(null);
+            setNotes("");
+            setDate(keyToDate(dateKey));
+            setStartTime(defaultTime(9, 0));
+            setEndTime(defaultTime(10, 0));
+            setStaff(currentUser ? { id: currentUser.id, label: currentUser.name } : null);
         }
-
-        loadOptions();
     }, [visible]);
 
-    async function loadOptions() {
-        setLoadingOptions(true);
-        try {
-            const tasks = [getClients(), getServiceCatalog(), getUsers()];
-            const results = await Promise.all(tasks);
-
-            setClients(results[0].map((c) => ({ id: c.id, label: c.name, subtitle: c.phone })));
-
-            setServices(
-                results[1]
-                    .filter((s) => s.active !== false)
-                    .map((s) => ({
-                        id: s.id,
-                        label: s.name,
-                        durationMinutes: s.durationMinutes,
-                        subtitle: `${s.durationMinutes} min`,
-                    }))
-            );
-
-            setStaffList(
-                results[2]
-                    .filter((u) => u.active !== false)
-                    .map((u) => ({ id: u.id, label: u.name, subtitle: u.role }))
-            );
-        } catch (err) {
-            // Trato no interceptor
-        } finally {
-            setLoadingOptions(false);
-        }
-    }
+    // Na edição, completa o serviço atual com a duração quando a lista chegar
+    useEffect(() => {
+        if (!visible || !appointment?.serviceItemId) return;
+        const current = services.find((s) => s.id === appointment.serviceItemId);
+        if (current) setService(current);
+    }, [services, appointment, visible]);
 
     function handleSelectService(selectedService) {
         setService(selectedService);
         setPickerOpen(null);
 
         if (selectedService?.durationMinutes) {
-            const newEndTime = new Date(startTime.getTime() + selectedService.durationMinutes * 60000);
-            setEndTime(newEndTime);
+            setEndTime(new Date(startTime.getTime() + selectedService.durationMinutes * 60000));
         }
     }
 
     function handleStartTimeChange(selectedDate) {
         setStartTime(selectedDate);
         if (service?.durationMinutes) {
-            const newEndTime = new Date(selectedDate.getTime() + service.durationMinutes * 60000);
-            setEndTime(newEndTime);
+            setEndTime(new Date(selectedDate.getTime() + service.durationMinutes * 60000));
         }
     }
 
     async function handleSubmit() {
-        if (!client) {
-            Alert.alert("Atenção", "Selecione um cliente.");
-            return;
-        }
-        if (!staff) {
-            Alert.alert("Atenção", "Selecione um profissional.");
-            return;
-        }
-         if (!service || !service.id){
-             Alert.alert("Atenção", "Selecione um serviço para continuar.");
-            return;
-            
-         }
-    
-
-        const startAt = combineDateAndTime(dateKey, startTime);
-        const endAt = combineDateAndTime(dateKey, endTime);
-
-        if (endAt <= startAt) {
-            Alert.alert("Atenção", "O horário de término deve ser depois do início.");
-            return;
-        }
-
         setSubmitting(true);
-        try {
-            await createAppointment({
-                clientId: client.id,
-                staffId: staff.id,
-                serviceItemId: service?.id,
-                startAt: startAt.toISOString(),
-                endAt: endAt.toISOString(),
-                notes: notes || undefined,
-            });
-            onCreated();
-            onClose();
-        } catch (err) {
-            // Trato no interceptor
-        } finally {
-            setSubmitting(false);
+        const result = await onSave({
+            id: appointment?.id,
+            client,
+            staff,
+            service,
+            dateKey: dateToKey(date),
+            startTime,
+            endTime,
+            notes,
+        });
+        setSubmitting(false);
+
+        if (result?.error) {
+            Alert.alert("Atenção", result.error);
+            return;
         }
+        if (result?.ok) onClose();
     }
 
-    const handleDateChange = (event, selectedDate) => {
+    const handlePickerChange = (event, selected) => {
         if (Platform.OS === "android") {
             setTimePicker(null);
         }
-        if (selectedDate) {
-            if (timePicker === "start") {
-                handleStartTimeChange(selectedDate);
-            } else {
-                setEndTime(selectedDate);
-            }
+        if (!selected) return;
+
+        if (timePicker === "date") {
+            setDate(selected);
+        } else if (timePicker === "start") {
+            handleStartTimeChange(selected);
+        } else {
+            setEndTime(selected);
         }
     };
+
+    const pickerValue =
+        timePicker === "date" ? date : timePicker === "start" ? startTime : endTime;
 
     return (
         <Modal
@@ -271,12 +250,7 @@ export default function AppointmentFormModal({
                 <View style={styles.modalOverlay}>
                     <TouchableWithoutFeedback onPress={() => {}}>
                         <Animated.View
-                            style={[
-                                styles.modalContent,
-                                {
-                                    height: modalHeight,
-                                },
-                            ]}
+                            style={[styles.modalContent, { height: modalHeight }]}
                         >
                             <KeyboardAvoidingView
                                 behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -284,8 +258,12 @@ export default function AppointmentFormModal({
                             >
                                 <View style={styles.dragHeaderArea} {...panResponder.panHandlers}>
                                     <View style={styles.dragIndicator} />
-                                    <Text style={styles.title}>Novo agendamento</Text>
-                                    <Text style={styles.dateLabel}>{formatDateFull(dateKey)}</Text>
+                                    <Text style={styles.title}>
+                                        {isEditing ? "Editar agendamento" : "Novo agendamento"}
+                                    </Text>
+                                    <Text style={styles.dateLabel}>
+                                        {formatDateFull(dateToKey(date))}
+                                    </Text>
                                 </View>
 
                                 <ScrollView
@@ -312,6 +290,12 @@ export default function AppointmentFormModal({
                                         value={service?.label}
                                         placeholder="Selecionar serviço"
                                         onPress={() => setPickerOpen("service")}
+                                    />
+
+                                    <Field
+                                        label="Data"
+                                        value={date.toLocaleDateString("pt-BR")}
+                                        onPress={() => setTimePicker("date")}
                                     />
 
                                     <View style={styles.row}>
@@ -349,7 +333,9 @@ export default function AppointmentFormModal({
                                         {submitting ? (
                                             <ActivityIndicator color="#fff" />
                                         ) : (
-                                            <Text style={styles.submitButtonText}>Criar agendamento</Text>
+                                            <Text style={styles.submitButtonText}>
+                                                {isEditing ? "Salvar alterações" : "Criar agendamento"}
+                                            </Text>
                                         )}
                                     </TouchableOpacity>
 
@@ -406,14 +392,14 @@ export default function AppointmentFormModal({
 
                     <View style={styles.pickerContainer}>
                         <DateTimePicker
-                            value={timePicker === "start" ? startTime : endTime}
-                            mode="time"
+                            value={pickerValue}
+                            mode={timePicker === "date" ? "date" : "time"}
                             is24Hour={true}
                             display={Platform.OS === "ios" ? "spinner" : "default"}
                             textColor="#000000"
                             themeVariant="light"
-                            onChange={handleDateChange}
-                            onValueChange={handleDateChange}
+                            onChange={handlePickerChange}
+                            onValueChange={handlePickerChange}
                             onDismiss={() => setTimePicker(null)}
                             style={styles.dateTimePicker}
                         />

@@ -12,15 +12,12 @@ import { useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../src/hooks/useAuth";
 import AgendaCalendar from "../../src/components/AppointmentCalendar";
-import { useAppointmentsCalendar } from "../../src/hooks/useAppointmentsCalendar";
+import { useAppointments } from "../../src/hooks/useAppointments";
 import { formatTime } from "../../src/utils/date";
 import { abrirWhatsApp } from "../../src/utils/whatsapp";
 import AppointmentFormModal from "../../src/components/AppointmentFormModal";
 import AppointmentDetailModal from "../../src/components/AppointmentDetailModal";
 import RetroactiveLaunchModal from "../../src/components/RetroactiveLaunchModal";
-import { getClients } from "../../src/services/clients";
-import { getServiceCatalog } from "../../src/services/catalog";
-import { getUsers } from "../../src/services/users";
 
 const STATUS_COLORS = {
   SCHEDULED: "#D1779F",
@@ -40,15 +37,19 @@ export default function Agendamentos() {
     dayAppointments,
     loading,
     refetch,
-  } = useAppointmentsCalendar();
+    clients,
+    services,
+    staffList,
+    loadingOptions,
+    loadOptions,
+    saveAppointment,
+    cancelAppointment,
+  } = useAppointments();
 
   const [formVisible, setFormVisible] = useState(false);
   const [retroactiveVisible, setRetroactiveVisible] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
-
-  const [clients, setClients] = useState([]);
-  const [staffs, setStaffs] = useState([]);
-  const [services, setServices] = useState([]);
+  const [editingAppointment, setEditingAppointment] = useState(null);
 
   // Menu em leque do botão "+"
   const [menuOpen, setMenuOpen] = useState(false);
@@ -56,7 +57,7 @@ export default function Agendamentos() {
 
   useFocusEffect(
     useCallback(() => {
-      loadAuxData();
+      loadOptions();
       refetch();
     }, [])
   );
@@ -83,6 +84,7 @@ export default function Agendamentos() {
 
   function openNewAppointment() {
     closeMenu();
+    setEditingAppointment(null);
     setFormVisible(true);
   }
 
@@ -91,8 +93,17 @@ export default function Agendamentos() {
     setRetroactiveVisible(true);
   }
 
-  // Botões do leque (o retroativo aparece só para gerentes).
-  // x e y = posição final do botão em relação ao "+" (valores negativos sobem/vão para a esquerda)
+  function handleEdit(appointment) {
+    setSelectedAppointment(null);
+    // pequeno atraso: o Modal de detalhes precisa terminar de fechar
+    setTimeout(() => setEditingAppointment(appointment), 350);
+  }
+
+  function closeForm() {
+    setFormVisible(false);
+    setEditingAppointment(null);
+  }
+
   const FAN_ITEMS = [
     {
       key: "new",
@@ -117,9 +128,11 @@ export default function Agendamentos() {
   ];
 
   function getPhone(item) {
-    const cliente = clients.find((c) => c.id === item.clientId);
-    return cliente?.subtitle;
+    return clients.find((c) => c.id === item.clientId)?.subtitle;
   }
+  function getClientNotes(item) {
+  return clients.find((c) => c.id === item.clientId)?.notes;
+}
 
   function lembrarPeloWhatsApp(item) {
     const hora = formatTime(item.startAt);
@@ -131,104 +144,82 @@ export default function Agendamentos() {
     abrirWhatsApp(getPhone(item), mensagem);
   }
 
-  async function loadAuxData() {
-    try {
-      const [clientRes, serviceRes, userRes] = await Promise.all([
-        getClients(),
-        getServiceCatalog(),
-        getUsers(),
-      ]);
-
-      setClients(
-        clientRes.map((c) => ({
-          id: c.id,
-          label: c.name,
-          subtitle: c.phone,
-        }))
-      );
-
-      setServices(
-        serviceRes
-          .filter((s) => s.active !== false)
-          .map((s) => ({
-            id: s.id,
-            label: s.name,
-            price: s.defaultPrice ?? s.price,
-            durationMinutes: s.durationMinutes,
-            subtitle: `R$ ${s.defaultPrice ?? s.price ?? "0.00"}`,
-          }))
-      );
-
-      setStaffs(
-        userRes
-          .filter((u) => u.active !== false)
-          .map((u) => ({
-            id: u.id,
-            label: u.name,
-            subtitle: u.role,
-          }))
-      );
-    } catch (err) {
-      // Tratado via interceptor da API
-    }
-  }
-
   return (
     <View style={{ flex: 1, backgroundColor: "#fff" }}>
-      <AgendaCalendar
-        selectedDate={selectedDate}
-        onSelectDate={setSelectedDate}
-        onMonthChange={setCurrentMonth}
-        markedDates={markedDates}
-      />
-
-      <View style={styles.listHeader}>
-        <Text style={styles.listTitle}>Agendamentos do dia</Text>
-        {loading && <ActivityIndicator size="small" color="#CE9DBB" />}
-      </View>
-
       <FlatList
         data={dayAppointments}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          <>
+            <AgendaCalendar
+              selectedDate={selectedDate}
+              onSelectDate={setSelectedDate}
+              onMonthChange={setCurrentMonth}
+              markedDates={markedDates}
+            />
+
+            <View style={styles.listHeader}>
+              <Text style={styles.listTitle}>Agendamentos do dia</Text>
+              {loading && <ActivityIndicator size="small" color="#CE9DBB" />}
+            </View>
+          </>
+        }
         ListEmptyComponent={
           !loading ? (
             <Text style={styles.empty}>Nenhum agendamento neste dia.</Text>
           ) : null
         }
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            style={styles.row}
-            onPress={() => setSelectedAppointment(item)}
-          >
-            <View
-              style={[
-                styles.dot,
-                { backgroundColor: STATUS_COLORS[item.status] ?? "#fcfcfc" },
-              ]}
-            />
-            <View style={styles.rowTimeBox}>
-              <Text style={styles.rowTime}>{formatTime(item.startAt)}</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.rowClient}>{item.clientName}</Text>
-              <Text style={styles.rowDetail}>
-                {item.serviceName ?? "Sem serviço"}
-                {isManager && item.staffName ? ` · ${item.staffName}` : ""}
-              </Text>
-            </View>
+        renderItem={({ item }) => {
+  const clientNotes = getClientNotes(item);
 
-            {item.status === "SCHEDULED" && (
-              <TouchableOpacity
-                style={styles.whatsBtn}
-                onPress={() => lembrarPeloWhatsApp(item)}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              >
-                <Ionicons name="logo-whatsapp" size={22} color="#25D366" />
-              </TouchableOpacity>
-            )}
-          </TouchableOpacity>
-        )}
+  return (
+    <TouchableOpacity
+      style={styles.row}
+      onPress={() => setSelectedAppointment(item)}
+    >
+      <View
+        style={[
+          styles.dot,
+          { backgroundColor: STATUS_COLORS[item.status] ?? "#fcfcfc" },
+        ]}
+      />
+      <View style={styles.rowTimeBox}>
+        <Text style={styles.rowTime}>{formatTime(item.startAt)}</Text>
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.rowClient}>{item.clientName}</Text>
+        <Text style={styles.rowDetail}>
+          {item.serviceName ?? "Sem serviço"}
+          {isManager && item.staffName ? ` · ${item.staffName}` : ""}
+        </Text>
+
+        {item.notes ? (
+          <Text style={styles.rowNotes} numberOfLines={2}>
+            {item.notes}
+          </Text>
+        ) : null}
+
+        {clientNotes ? (
+          <Text style={styles.rowClientNotes} numberOfLines={2}>
+            {clientNotes}
+          </Text>
+        ) : null}
+      </View>
+
+      {item.status === "SCHEDULED" && (
+        <TouchableOpacity
+          style={styles.whatsBtn}
+          onPress={() => lembrarPeloWhatsApp(item)}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        >
+          <Ionicons name="logo-whatsapp" size={22} color="#25D366" />
+        </TouchableOpacity>
+      )}
+    </TouchableOpacity>
+  );
+}}
       />
 
       {/* Toque fora do leque para fechar */}
@@ -302,14 +293,18 @@ export default function Agendamentos() {
         </Animated.Text>
       </TouchableOpacity>
 
-      {/* Modal Agendamento Padrão */}
+      {/* Modal Agendamento (criar ou editar) */}
       <AppointmentFormModal
-        visible={formVisible}
-        onClose={() => setFormVisible(false)}
+        visible={formVisible || !!editingAppointment}
+        appointment={editingAppointment}
+        onClose={closeForm}
         dateKey={selectedDate}
-        isManager={isManager}
         currentUser={user}
-        onCreated={refetch}
+        clients={clients}
+        services={services}
+        staffList={staffList}
+        loadingOptions={loadingOptions}
+        onSave={saveAppointment}
       />
 
       {/* Modal Lançamento Retroativo */}
@@ -318,7 +313,7 @@ export default function Agendamentos() {
         onClose={() => setRetroactiveVisible(false)}
         onSuccess={refetch}
         clients={clients}
-        staffs={staffs}
+        staffs={staffList}
         services={services}
       />
 
@@ -327,7 +322,8 @@ export default function Agendamentos() {
         visible={!!selectedAppointment}
         appointment={selectedAppointment}
         onClose={() => setSelectedAppointment(null)}
-        onChanged={refetch}
+        onCancel={cancelAppointment}
+        onEdit={handleEdit}
         isManager={isManager}
       />
     </View>
@@ -344,7 +340,7 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   listTitle: { fontSize: 16, fontWeight: "bold", color: "#9E7B92" },
-  list: { paddingHorizontal: 20, paddingBottom: 100 },
+  list: { paddingBottom: 200 },
   empty: { textAlign: "center", color: "#999", marginTop: 30 },
   row: {
     flexDirection: "row",
@@ -353,6 +349,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 12,
     marginBottom: 10,
+    marginHorizontal: 20,
     borderWidth: 1,
     borderColor: "#eee",
   },
@@ -367,6 +364,12 @@ const styles = StyleSheet.create({
   rowTime: { fontSize: 13, fontWeight: "bold", color: "#9E7B92" },
   rowClient: { fontSize: 14, fontWeight: "600", color: "#333" },
   rowDetail: { fontSize: 12, color: "#888", marginTop: 2 },
+  rowNotes: {
+    fontSize: 12,
+    color: "#9E7B92",
+    fontStyle: "italic",
+    marginTop: 4,
+  },
   whatsBtn: {
     marginLeft: 8,
     padding: 6,
@@ -393,7 +396,6 @@ const styles = StyleSheet.create({
   },
   fabText: { color: "#fff", fontSize: 30, lineHeight: 32 },
 
-  
   backdrop: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 5,
@@ -425,7 +427,7 @@ const styles = StyleSheet.create({
   },
   fanLabelBox: {
     position: "absolute",
-    right: 64, // à esquerda do botão
+    right: 64,
     backgroundColor: "#fff",
     borderRadius: 8,
     paddingVertical: 4,

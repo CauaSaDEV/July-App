@@ -27,6 +27,17 @@ export async function createAppointment(payload) {
     throw error;
   }
 }
+export async function updateAppointment(id, payload) {
+  try {
+    const { data } = await api.put(`/appointments/${id}`, payload);
+    return data;
+  } catch (error) {
+    console.log(`=== ERRO: PUT /appointments/${id} ===`);
+    console.log("Status:", error?.response?.status);
+    console.log("Mensagem/Dados:", error?.response?.data || error?.message);
+    throw error;
+  }
+}
 
 
 export async function finishAppointment(id, finishData = {}) {
