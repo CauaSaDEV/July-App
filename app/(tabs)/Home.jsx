@@ -30,7 +30,7 @@ const ROLE_LABELS = {
 };
 
 const PERIOD_OPTIONS = [
-  { key: 'DAY', label: 'Dia', title: 'Agendamentos de Hoje' },
+  { key: 'DAY', label: 'Hoje', title: 'Agendamentos de Hoje' },
   { key: 'WEEK', label: 'Semana', title: 'Agendamentos da Semana' },
   { key: 'MONTH', label: 'Mês', title: 'Agendamentos do Mês' },
 ];
@@ -235,19 +235,11 @@ export default function Home() {
 
   return (
     <View style={styles.root}>
-      {/* Toque fora do leque para fechar */}
-      {menuOpen && (
-        <TouchableOpacity
-          style={styles.backdrop}
-          activeOpacity={1}
-          onPress={closeMenu}
-        />
-      )}
-
+      
       {/* Cabeçalho fixo, acima do backdrop */}
       <View style={[styles.header, { padding: width * 0.05 }]}>
         <View style={styles.welcomeBox}>
-          <Text style={styles.title}>Olá, {firstName}💅🏻</Text>
+          <Text style={styles.title}>Olá, {firstName}</Text>
           {user?.role && (
             <Text style={styles.roleTag}>
               {ROLE_LABELS[user.role] ?? user.role}

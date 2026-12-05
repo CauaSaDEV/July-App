@@ -8,7 +8,6 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
-  Image,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
@@ -39,8 +38,9 @@ export default function Login() {
 
   const handleLogin = async () => {
     const emailLimpo = email.trim();
+    const passwordLimpo = password.trim();
 
-    if (emailLimpo === "" || password === "") {
+    if (emailLimpo === "" || passwordLimpo  === "") {
       exibirAlerta("Erro", "Por favor, preencha todos os campos.");
       return;
     }
@@ -50,7 +50,7 @@ export default function Login() {
     try {
       const response = await api.post("/auth/login", {
         email: emailLimpo,
-        password: password,
+        password: passwordLimpo,
       });
 
       const token = response.data.token;
@@ -171,12 +171,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 10,
     elevation: 5,
-  },
-  logo: {
-    width: 50,
-    height: 50,
-    marginBottom: 20,
-    alignSelf: "center",
   },
   title: {
     fontSize: 24,
