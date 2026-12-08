@@ -19,10 +19,35 @@ import AppointmentFormModal from "../../src/components/AppointmentFormModal";
 import AppointmentDetailModal from "../../src/components/AppointmentDetailModal";
 import RetroactiveLaunchModal from "../../src/components/RetroactiveLaunchModal";
 
+const COLORS = {
+  primary: "#B76E79",
+  primaryDark: "#B76E79",
+  primaryMedium: "#B76E79",
+  primaryLight: "#FAF0F5",
+  primarySurface: "#FAF0F5",
+
+  statusScheduled: "#D1779F",
+  statusDone: "#4CAF50",
+  statusCanceled: "#bbbbbb",
+  statusFallback: "#fcfcfc",
+
+  whatsapp: "#25D366",
+  whatsappBg: "#E8F8EE",
+
+  background: "#F5F0E6",
+  surface: "#f9f9f9",
+  border: "#eeeeee",
+  textPrimary: "#333333",
+  textSecondary: "#888888",
+  textMuted: "#999999",
+  white: "#ffffff",
+  shadow: "#000000",
+};
+
 const STATUS_COLORS = {
-  SCHEDULED: "#D1779F",
-  DONE: "#4CAF50",
-  CANCELED: "#bbbbbb",
+  SCHEDULED: COLORS.statusScheduled,
+  DONE: COLORS.statusDone,
+  CANCELED: COLORS.statusCanceled,
 };
 
 export default function Agendamentos() {
@@ -50,6 +75,9 @@ export default function Agendamentos() {
   const [retroactiveVisible, setRetroactiveVisible] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
   const [editingAppointment, setEditingAppointment] = useState(null);
+
+  // Chave para forçar o calendário a voltar ao mês atual se selectedDate já for hoje
+  const [calendarKey, setCalendarKey] = useState(0);
 
   // Menu em leque do botão "+"
   const [menuOpen, setMenuOpen] = useState(false);
@@ -104,6 +132,16 @@ export default function Agendamentos() {
     setEditingAppointment(null);
   }
 
+  function handleGoToday() {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const todayKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+    setCurrentMonth(new Date(now.getFullYear(), now.getMonth(), 1));
+    setSelectedDate(todayKey);
+    setCalendarKey((prev) => prev + 1);
+  }
+
   const FAN_ITEMS = [
     {
       key: "new",
@@ -130,9 +168,10 @@ export default function Agendamentos() {
   function getPhone(item) {
     return clients.find((c) => c.id === item.clientId)?.subtitle;
   }
+
   function getClientNotes(item) {
-  return clients.find((c) => c.id === item.clientId)?.notes;
-}
+    return clients.find((c) => c.id === item.clientId)?.notes;
+  }
 
   function lembrarPeloWhatsApp(item) {
     const hora = formatTime(item.startAt);
@@ -145,24 +184,44 @@ export default function Agendamentos() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#fff" }}>
+    <View style={{ flex: 1, backgroundColor: COLORS.background }}>
       <FlatList
         data={dayAppointments}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <>
             <AgendaCalendar
+              key={calendarKey}
               selectedDate={selectedDate}
               onSelectDate={setSelectedDate}
               onMonthChange={setCurrentMonth}
               markedDates={markedDates}
             />
 
+            {/* Botão Hoje abaixo do calendário */}
+            <View style={styles.todayRow}>
+              <TouchableOpacity
+                style={styles.todayButton}
+                onPress={handleGoToday}
+                activeOpacity={0.75}
+              >
+                <Ionicons
+                  name="calendar-outline"
+                  size={20}
+                  color={COLORS.white}
+                />
+                <Text style={styles.todayButtonText}>Hoje</Text>
+              </TouchableOpacity>
+            </View>
+
             <View style={styles.listHeader}>
               <Text style={styles.listTitle}>Agendamentos do dia</Text>
-              {loading && <ActivityIndicator size="small" color="#CE9DBB" />}
+              {loading && (
+                <ActivityIndicator size="small" color={COLORS.white} />
+              )}
             </View>
           </>
         }
@@ -172,54 +231,61 @@ export default function Agendamentos() {
           ) : null
         }
         renderItem={({ item }) => {
-  const clientNotes = getClientNotes(item);
+          const clientNotes = getClientNotes(item);
 
-  return (
-    <TouchableOpacity
-      style={styles.row}
-      onPress={() => setSelectedAppointment(item)}
-    >
-      <View
-        style={[
-          styles.dot,
-          { backgroundColor: STATUS_COLORS[item.status] ?? "#fcfcfc" },
-        ]}
-      />
-      <View style={styles.rowTimeBox}>
-        <Text style={styles.rowTime}>{formatTime(item.startAt)}</Text>
-      </View>
-      <View style={{ flex: 1 }}>
-        <Text style={styles.rowClient}>{item.clientName}</Text>
-        <Text style={styles.rowDetail}>
-          {item.serviceName ?? "Sem serviço"}
-          {isManager && item.staffName ? ` · ${item.staffName}` : ""}
-        </Text>
+          return (
+            <TouchableOpacity
+              style={styles.row}
+              onPress={() => setSelectedAppointment(item)}
+            >
+              <View
+                style={[
+                  styles.dot,
+                  {
+                    backgroundColor:
+                      STATUS_COLORS[item.status] ?? COLORS.statusFallback,
+                  },
+                ]}
+              />
+              <View style={styles.rowTimeBox}>
+                <Text style={styles.rowTime}>{formatTime(item.startAt)}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.rowClient}>{item.clientName}</Text>
+                <Text style={styles.rowDetail}>
+                  {item.serviceName ?? "Sem serviço"}
+                  {isManager && item.staffName ? ` · ${item.staffName}` : ""}
+                </Text>
 
-        {item.notes ? (
-          <Text style={styles.rowNotes} numberOfLines={2}>
-            {item.notes}
-          </Text>
-        ) : null}
+                {item.notes ? (
+                  <Text style={styles.rowNotes} numberOfLines={2}>
+                    {item.notes}
+                  </Text>
+                ) : null}
 
-        {clientNotes ? (
-          <Text style={styles.rowClientNotes} numberOfLines={2}>
-            {clientNotes}
-          </Text>
-        ) : null}
-      </View>
+                {clientNotes ? (
+                  <Text style={styles.rowClientNotes} numberOfLines={2}>
+                    {clientNotes}
+                  </Text>
+                ) : null}
+              </View>
 
-      {item.status === "SCHEDULED" && (
-        <TouchableOpacity
-          style={styles.whatsBtn}
-          onPress={() => lembrarPeloWhatsApp(item)}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        >
-          <Ionicons name="logo-whatsapp" size={22} color="#25D366" />
-        </TouchableOpacity>
-      )}
-    </TouchableOpacity>
-  );
-}}
+              {item.status === "SCHEDULED" && (
+                <TouchableOpacity
+                  style={styles.whatsBtn}
+                  onPress={() => lembrarPeloWhatsApp(item)}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <Ionicons
+                    name="logo-whatsapp"
+                    size={28}
+                    color={COLORS.whatsapp}
+                  />
+                </TouchableOpacity>
+              )}
+            </TouchableOpacity>
+          );
+        }}
       />
 
       {/* Toque fora do leque para fechar */}
@@ -266,14 +332,22 @@ export default function Agendamentos() {
               onPress={item.onPress}
               activeOpacity={0.8}
             >
-              <Ionicons name={item.icon} size={22} color="#9E7B92" />
+              <Ionicons
+                name={item.icon}
+                size={22}
+                color={COLORS.primaryDark}
+              />
             </TouchableOpacity>
           </Animated.View>
         );
       })}
 
       {/* Botão Principal (abre/fecha o leque) */}
-      <TouchableOpacity style={styles.fab} onPress={toggleMenu} activeOpacity={0.85}>
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={toggleMenu}
+        activeOpacity={0.85}
+      >
         <Animated.Text
           style={[
             styles.fabText,
@@ -331,50 +405,75 @@ export default function Agendamentos() {
 }
 
 const styles = StyleSheet.create({
+  todayRow: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    paddingHorizontal: 20,
+    marginTop: 4,
+    marginBottom: 4,
+  },
+  todayButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: COLORS.primary,
+    paddingHorizontal: 18,
+    paddingVertical: 11,
+    borderRadius: 24,
+  },
+  todayButtonText: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: COLORS.white,
+  },
   listHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingTop: 12,
     paddingBottom: 8,
   },
-  listTitle: { fontSize: 16, fontWeight: "bold", color: "#9E7B92" },
+  listTitle: { fontSize: 16, fontWeight: "bold", color: COLORS.primaryDark },
   list: { paddingBottom: 200 },
-  empty: { textAlign: "center", color: "#999", marginTop: 30 },
+  empty: { textAlign: "center", color: COLORS.textMuted, marginTop: 30 },
   row: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#f9f9f9",
+    backgroundColor: COLORS.surface,
     borderRadius: 12,
     padding: 12,
     marginBottom: 10,
     marginHorizontal: 20,
     borderWidth: 1,
-    borderColor: "#eee",
+    borderColor: COLORS.border,
   },
   dot: { width: 8, height: 8, borderRadius: 4, marginRight: 10 },
   rowTimeBox: {
-    backgroundColor: "#f4c5e9",
+    backgroundColor: COLORS.primaryLight,
     borderRadius: 8,
     paddingVertical: 6,
     paddingHorizontal: 10,
     marginRight: 12,
   },
-  rowTime: { fontSize: 13, fontWeight: "bold", color: "#9E7B92" },
-  rowClient: { fontSize: 14, fontWeight: "600", color: "#333" },
-  rowDetail: { fontSize: 12, color: "#888", marginTop: 2 },
+  rowTime: { fontSize: 13, fontWeight: "bold", color: COLORS.primaryDark },
+  rowClient: { fontSize: 14, fontWeight: "600", color: COLORS.textPrimary },
+  rowDetail: { fontSize: 12, color: COLORS.textSecondary, marginTop: 2 },
   rowNotes: {
     fontSize: 12,
-    color: "#9E7B92",
+    color: COLORS.primaryDark,
     fontStyle: "italic",
     marginTop: 4,
   },
   whatsBtn: {
-    marginLeft: 8,
-    padding: 6,
-    borderRadius: 20,
-    backgroundColor: "#E8F8EE",
+    marginLeft: 10,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: COLORS.whatsappBg,
   },
 
   fab: {
@@ -384,17 +483,17 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: "#D1779F",
+    backgroundColor: COLORS.primary,
     justifyContent: "center",
     alignItems: "center",
     elevation: 6,
-    shadowColor: "#000",
+    shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 6,
     zIndex: 11,
   },
-  fabText: { color: "#fff", fontSize: 30, lineHeight: 32 },
+  fabText: { color: COLORS.white, fontSize: 30, lineHeight: 32 },
 
   backdrop: {
     ...StyleSheet.absoluteFillObject,
@@ -414,13 +513,13 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#FAF0F5",
+    backgroundColor: COLORS.primarySurface,
     borderWidth: 1,
-    borderColor: "#CE9DBB",
+    borderColor: COLORS.primaryMedium,
     alignItems: "center",
     justifyContent: "center",
     elevation: 4,
-    shadowColor: "#000",
+    shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
@@ -428,12 +527,12 @@ const styles = StyleSheet.create({
   fanLabelBox: {
     position: "absolute",
     right: 64,
-    backgroundColor: "#fff",
+    backgroundColor: COLORS.white,
     borderRadius: 8,
     paddingVertical: 4,
     paddingHorizontal: 10,
     elevation: 3,
-    shadowColor: "#000",
+    shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.15,
     shadowRadius: 3,
@@ -441,7 +540,7 @@ const styles = StyleSheet.create({
   fanLabel: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#9E7B92",
+    color: COLORS.primaryDark,
     width: 150,
     textAlign: "right",
   },

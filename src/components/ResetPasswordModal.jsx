@@ -59,6 +59,8 @@ export default function ResetPasswordModal({ visible, user, onClose }) {
             value={password}
             onChangeText={setPassword}
             placeholder="Nova senha (mín. 6 caracteres)"
+            placeholderTextColor="#bebebe"
+
             secureTextEntry
             autoCapitalize="none"
           />

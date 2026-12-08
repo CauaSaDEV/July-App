@@ -16,6 +16,28 @@ import ServiceFormModal from "../../src/components/ServiceFormModal";
 import InactiveList from "../../src/components/InactiveList";
 import StatusToggle from "../../src/components/StatusToggle";
 
+const COLORS = {
+  // marca / estados
+  accent: "#B76E79",
+  danger: "#DC2626",
+
+  // superfícies
+  white: "#F5F0E6",
+  card: "#F9F9F9",
+  dropdownActive: "#F0F0F0",
+
+  // textos
+  black: "#000000",
+  textDark: "#222222",
+  text: "#333333",
+  textSoft: "#444444",
+  textMuted: "#666666",
+
+  // bordas
+  border: "#EEEEEE",
+  borderStrong: "#DDDDDD",
+};
+
 export default function Servicos() {
   const { user } = useAuth();
   const isManager = user?.role === "MANAGER";
@@ -25,7 +47,6 @@ export default function Servicos() {
   const [formVisible, setFormVisible] = useState(false);
   const [editingService, setEditingService] = useState(null);
 
-  // Controla se estamos vendo os ativos (false) ou o componente de inativos (true)
   const [showInactive, setShowInactive] = useState(false);
 
   function openCreate() {
@@ -90,7 +111,7 @@ export default function Servicos() {
     <View
       style={{
         flex: 1,
-        backgroundColor: "#fff",
+        backgroundColor: COLORS.white,
         padding: 20,
         paddingBottom: 0,
       }}
@@ -182,24 +203,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#ddd",
-    backgroundColor: "#fff",
+    borderColor: COLORS.borderStrong,
+    backgroundColor: COLORS.white,
   },
   dropdownButtonText: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#222",
+    color: COLORS.textDark,
   },
   dropdownArrow: {
     fontSize: 12,
-    color: "#666",
+    color: COLORS.textMuted,
   },
   dropdownMenu: {
     marginTop: 4,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#ddd",
-    backgroundColor: "#fff",
+    borderColor: COLORS.borderStrong,
+    backgroundColor: COLORS.white,
     overflow: "hidden",
   },
   dropdownItem: {
@@ -207,41 +228,41 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   dropdownItemActive: {
-    backgroundColor: "#f0f0f0",
+    backgroundColor: COLORS.dropdownActive,
   },
   dropdownItemText: {
     fontSize: 15,
-    color: "#444",
+    color: COLORS.textSoft,
   },
   dropdownItemTextActive: {
     fontWeight: "700",
-    color: "#000",
+    color: COLORS.black,
   },
   row: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#f9f9f9",
+    backgroundColor: COLORS.card,
     borderRadius: 12,
     padding: 14,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: "#eee",
+    borderColor: COLORS.border,
   },
   nameRow: {
     flexDirection: "row",
     alignItems: "center",
   },
-  name: { fontSize: 15, fontWeight: "600", color: "#333" },
-  detail: { fontSize: 13, color: "#666", marginTop: 4 },
+  name: { fontSize: 15, fontWeight: "600", color: COLORS.text },
+  detail: { fontSize: 13, color: COLORS.textMuted, marginTop: 4 },
   deactivateButton: {
     paddingVertical: 6,
     paddingHorizontal: 10,
   },
   deactivateButtonText: {
-    color: "#FFFFFF",
+    color: COLORS.white,
     fontSize: 12,
     fontWeight: "600",
-    backgroundColor: "#FF6B6B",
+    backgroundColor: COLORS.danger,
     borderRadius: 14,
     paddingVertical: 6,
     paddingHorizontal: 10,
@@ -254,14 +275,14 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: "#D1779F",
+    backgroundColor: COLORS.accent,
     justifyContent: "center",
     alignItems: "center",
     elevation: 4,
-    shadowColor: "#000",
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 6,
   },
-  fabText: { color: "#fff", fontSize: 30, lineHeight: 32 },
+  fabText: { color: COLORS.white, fontSize: 30, lineHeight: 32 },
 });

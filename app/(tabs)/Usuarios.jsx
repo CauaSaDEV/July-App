@@ -8,6 +8,32 @@ import UserFormModal from "../../src/components/UseFormModal";
 import ResetPasswordModal from "../../src/components/ResetPasswordModal";
 import { colorFromString } from "../../src/utils/randomColor";
 
+const COLORS = {
+  // marca
+  primary: "#B76E79",
+  dark: "#B76E79",
+  highlight: "#F4C5E9",
+  fab: "#B76E79",
+
+  // estados
+  danger: "#DC2626",
+  success: "#16A34A",
+
+  // superfícies
+  white: "#F5F0E6",
+  card: "#F9F9F9",
+  badgeNeutral: "#EEEEEE",
+
+  // textos
+  text: "#333333",
+  secondary: "#888888",
+  black: "#000000",
+
+  // bordas / sombras
+  border: "#EEEEEE",
+  shadow: "#000000",
+};
+
 const ROLE_LABELS = {
   MANAGER: "Gerente",
   STAFF: "Funcionário(a)",
@@ -70,7 +96,7 @@ export default function Usuarios() {
   const items = users.map((u) => ({ ...u, label: u.name }));
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#fff", padding: 20, paddingBottom: 0 }}>
+    <View style={styles.container}>
       <SearchableList
         items={items}
         loading={loading}
@@ -90,7 +116,7 @@ export default function Usuarios() {
             <View style={[styles.row, inactive && styles.rowInactive]}>
               <View style={styles.rowHeader}>
                 <View style={[styles.avatar, { backgroundColor: colorFromString(item.name) }]}>
-                  <Text style={[styles.avatarText, { color: "#000000" }]}>
+                  <Text style={[styles.avatarText, { color: COLORS.black }]}>
                     {item.name?.[0]?.toUpperCase() ?? "?"}
                   </Text>
                 </View>
@@ -167,16 +193,37 @@ export default function Usuarios() {
 }
 
 const styles = StyleSheet.create({
-  restricted: { flex: 1, justifyContent: "center", alignItems: "center", padding: 30, backgroundColor: "#fff" },
-  restrictedTitle: { fontSize: 18, fontWeight: "bold", color: "#9E7B92", marginBottom: 8 },
-  restrictedText: { fontSize: 14, color: "#888", textAlign: "center" },
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.white,
+    padding: 20,
+    paddingBottom: 0,
+  },
+  restricted: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 30,
+    backgroundColor: COLORS.white,
+  },
+  restrictedTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: COLORS.dark,
+    marginBottom: 8,
+  },
+  restrictedText: {
+    fontSize: 14,
+    color: COLORS.secondary,
+    textAlign: "center",
+  },
   row: {
-    backgroundColor: "#f9f9f9",
+    backgroundColor: COLORS.card,
     borderRadius: 12,
     padding: 12,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: "#eee",
+    borderColor: COLORS.border,
   },
   rowHeader: {
     flexDirection: "row",
@@ -188,48 +235,58 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: "#f4c5e9",
+    backgroundColor: COLORS.highlight,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 12,
   },
-  avatarText: { color: "#9E7B92", fontWeight: "bold", fontSize: 16 },
+  avatarText: { color: COLORS.dark, fontWeight: "bold", fontSize: 16 },
   nameRow: { flexDirection: "row", alignItems: "center" },
-  name: { fontSize: 15, fontWeight: "600", color: "#333" },
-  selfTag: { fontSize: 12, color: "#CE9DBB", marginLeft: 6 },
-  detail: { fontSize: 12, color: "#888", marginTop: 2 },
+  name: { fontSize: 15, fontWeight: "600", color: COLORS.text },
+  selfTag: { fontSize: 12, color: COLORS.primary, marginLeft: 6 },
+  detail: { fontSize: 12, color: COLORS.secondary, marginTop: 2 },
   badges: { flexDirection: "row", marginTop: 6, gap: 6 },
-  roleBadge: { backgroundColor: "#f4c5e9", borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
-  roleBadgeText: { fontSize: 11, color: "#9E7B92", fontWeight: "600" },
-  inactiveBadge: { backgroundColor: "#eee", borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
-  inactiveBadgeText: { fontSize: 11, color: "#888", fontWeight: "600" },
+  roleBadge: {
+    backgroundColor: COLORS.highlight,
+    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  roleBadgeText: { fontSize: 11, color: COLORS.dark, fontWeight: "600" },
+  inactiveBadge: {
+    backgroundColor: COLORS.badgeNeutral,
+    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  inactiveBadgeText: { fontSize: 11, color: COLORS.secondary, fontWeight: "600" },
   actionsRow: {
     flexDirection: "row",
     gap: 10,
   },
   passwordButton: {
     flex: 1,
-    backgroundColor: "#CE9DBB",
+    backgroundColor: COLORS.primary,
     paddingVertical: 8,
     borderRadius: 8,
     alignItems: "center",
   },
   deactivateButton: {
     flex: 1,
-    backgroundColor: "#FF6B6B",
+    backgroundColor: COLORS.danger,
     paddingVertical: 8,
     borderRadius: 8,
     alignItems: "center",
   },
   activateButton: {
     flex: 1,
-    backgroundColor: "#4CAF50",
+    backgroundColor: COLORS.success,
     paddingVertical: 8,
     borderRadius: 8,
     alignItems: "center",
   },
   buttonText: {
-    color: "#fff",
+    color: COLORS.white,
     fontWeight: "bold",
     fontSize: 12,
   },
@@ -240,14 +297,14 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: "#D1779F",
+    backgroundColor: COLORS.fab,
     justifyContent: "center",
     alignItems: "center",
     elevation: 4,
-    shadowColor: "#000",
+    shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 6,
   },
-  fabText: { color: "#fff", fontSize: 30, lineHeight: 32 },
+  fabText: { color: COLORS.white, fontSize: 30, lineHeight: 32 },
 });

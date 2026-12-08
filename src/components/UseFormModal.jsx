@@ -88,7 +88,9 @@ export default function UserFormModal({ visible, onClose, onSaved }) {
           <Text style={styles.title}>Novo usuário</Text>
 
           <Text style={styles.label}>Nome</Text>
-          <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Nome completo" />
+          <TextInput style={styles.input} value={name} onChangeText={setName}
+           placeholder="Nome completo"
+            placeholderTextColor="#bebebe" />
 
           <Text style={styles.label}>E-mail</Text>
           <TextInput
@@ -97,6 +99,8 @@ export default function UserFormModal({ visible, onClose, onSaved }) {
             onChangeText={setEmail}
             placeholder="usuario@salon.local"
             keyboardType="email-address"
+            placeholderTextColor="#bebebe"
+
             autoCapitalize="none"
           />
 
@@ -108,6 +112,7 @@ export default function UserFormModal({ visible, onClose, onSaved }) {
                 value={password}
                 onChangeText={setPassword}
                 placeholder="Mínimo 6 caracteres"
+                placeholderTextColor="#bebebe"
                 secureTextEntry
                 autoCapitalize="none"
               />

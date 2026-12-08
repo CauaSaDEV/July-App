@@ -19,6 +19,24 @@ import api from "../src/services/api";
 import { getMe } from "../src/services/Auth";
 import { salvarItem, removerItem } from "../src/services/storage";
 
+const COLORS = {
+  
+  primary: "#B76E79",
+  dark: "#B76E79",
+  highlight: "#B76370",
+  action: "#B76E79",
+
+  // superfícies
+  white: "#F5F0E6",
+
+  // textos
+  text: "#333333",
+
+  // bordas / sombras
+  border: "#CCCCCC",
+  shadow: "#000000",
+};
+
 const { width } = Dimensions.get("window");
 
 function exibirAlerta(titulo, mensagem) {
@@ -40,7 +58,7 @@ export default function Login() {
     const emailLimpo = email.trim();
     const passwordLimpo = password.trim();
 
-    if (emailLimpo === "" || passwordLimpo  === "") {
+    if (emailLimpo === "" || passwordLimpo === "") {
       exibirAlerta("Erro", "Por favor, preencha todos os campos.");
       return;
     }
@@ -79,7 +97,7 @@ export default function Login() {
       if (status === 401 || status === 403) {
         exibirAlerta(
           "E-mail ou senha incorretos.",
-          mensagemServidor 
+          mensagemServidor
         );
       } else if (!error?.isAxiosError) {
         exibirAlerta("Erro inesperado", String(error?.message ?? error));
@@ -95,7 +113,7 @@ export default function Login() {
       style={{ flex: 1 }}
     >
       <ScrollView
-        style={{ backgroundColor: "#f4c5e9" }}
+        style={{ backgroundColor: COLORS.highlight }}
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
       >
@@ -130,7 +148,7 @@ export default function Login() {
               <Ionicons
                 name={showValues ? "eye-outline" : "eye-off-outline"}
                 size={23}
-                color="#9E7B92"
+                color={COLORS.dark}
               />
             </Pressable>
           </View>
@@ -141,7 +159,7 @@ export default function Login() {
             disabled={loading}
           >
             {loading ? (
-              <ActivityIndicator color="#ffffff" />
+              <ActivityIndicator color={COLORS.white} />
             ) : (
               <Text style={styles.buttonText}>Entrar</Text>
             )}
@@ -155,18 +173,18 @@ export default function Login() {
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
-    backgroundColor: "#f4c5e9",
+    backgroundColor: COLORS.highlight,
     justifyContent: "center",
     alignItems: "center",
     padding: 20,
   },
   formBox: {
-    backgroundColor: "#ffffff",
+    backgroundColor: COLORS.white,
     width: width * 0.9,
     maxWidth: 400,
     padding: 30,
     borderRadius: 8,
-    shadowColor: "#000",
+    shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 10,
@@ -175,31 +193,31 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: "bold",
-    color: "#9E7B92",
+    color: COLORS.dark,
     marginBottom: 24,
     textAlign: "center",
   },
   label: {
     fontSize: 14,
-    color: "#CE9DBB",
+    color: COLORS.primary,
     marginBottom: 8,
   },
   input: {
-    backgroundColor: "#fff",
+    backgroundColor: COLORS.white,
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: COLORS.border,
     borderRadius: 15,
     padding: 12,
     fontSize: 16,
-    color: "#333",
+    color: COLORS.text,
     marginBottom: 20,
   },
   passwordContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#fff",
+    backgroundColor: COLORS.white,
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: COLORS.border,
     borderRadius: 15,
     paddingHorizontal: 12,
     marginBottom: 20,
@@ -208,20 +226,20 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     fontSize: 16,
-    color: "#333",
+    color: COLORS.text,
   },
   eyeButton: {
     paddingLeft: 8,
   },
   button: {
-    backgroundColor: "#D1779F",
+    backgroundColor: COLORS.action,
     padding: 14,
     borderRadius: 15,
     alignItems: "center",
     marginTop: 10,
   },
   buttonText: {
-    color: "#ffffff",
+    color: COLORS.white,
     fontSize: 16,
     fontWeight: "bold",
   },

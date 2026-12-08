@@ -7,8 +7,8 @@ const PAD = 3;
 const KNOB = HEIGHT - PAD * 2;
 const TRAVEL = WIDTH - KNOB - PAD * 2; // distância que a bolinha percorre
 
-const COLOR_ACTIVE = "#1FE885";
-const COLOR_INACTIVE = "#FF1A4B";
+const COLOR_ACTIVE = "#16A34A";
+const COLOR_INACTIVE = "#DC2626";
 
 const DURATION = 380; // aumente para deslizar mais devagar
 const EASING = Easing.bezier(0.4, 0, 0.2, 1); // começa e termina suave

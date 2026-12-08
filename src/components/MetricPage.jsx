@@ -9,9 +9,30 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import HorizontalBarChart from "./HorizontalBarChart";
 import PieChart from "./PieChart";
-import DistributionTable from "./DistributionTable";
 
-const INK = "#12303A";
+const COLORS = {
+  // textos
+  ink: "#12303A",
+  textMuted: "#5C6B71",
+
+  // superfícies
+  white: "#FFFFFF",
+  chartBackground: "#F6F8F8",
+
+  // bordas / fundo do seletor
+  border: "#E6ECEE",
+
+  // estados
+  error: "#B3261E",
+
+  // auxiliares
+  shadow: "#000000",
+};
+
+const CHART_OPTIONS = [
+  { key: "bar", label: "Barras", icon: "bar-chart-outline" },
+  { key: "pie", label: "Rosca", icon: "pie-chart-outline" },
+];
 
 function formatUpdatedAt(date) {
   if (!date) return "";
@@ -23,14 +44,12 @@ function formatUpdatedAt(date) {
 
 export default function MetricPage({
   title,
+  titleColor,
   headerColor,
   barColor,
-  buttonColor,
   periodLabel,
   totalText,
   data = [],
-  labelTitle,
-  valueTitle,
   integer = false,
   formatValue,
   formatTick,
@@ -38,7 +57,6 @@ export default function MetricPage({
   error = null,
   updatedAt = null,
 }) {
-  const [showTable, setShowTable] = useState(false);
   const [chartType, setChartType] = useState("bar"); // "bar" | "pie"
   const hasData = data.length > 0;
 
@@ -57,7 +75,10 @@ export default function MetricPage({
   return (
     <View style={styles.page}>
       <View style={[styles.header, { backgroundColor: headerColor }]}>
-        <Text style={styles.headerTitle} accessibilityRole="header">
+        <Text
+          style={[styles.headerTitle, { color: titleColor || COLORS.ink }]}
+          accessibilityRole="header"
+        >
           {title}
         </Text>
       </View>
@@ -72,48 +93,10 @@ export default function MetricPage({
 
         <View style={styles.chartCard}>
           <View style={styles.chartHeaderRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.chartTitle}>Distribuição no período</Text>
-              <Text style={styles.chartSubtitle}>
-                Ordem decrescente · Desempate alfabético
-              </Text>
-            </View>
-
-            {hasData && !showTable && (
-              <View style={styles.toggleGroup}>
-                <TouchableOpacity
-                  style={[
-                    styles.toggleBtn,
-                    chartType === "bar" && { backgroundColor: barColor },
-                  ]}
-                  onPress={() => setChartType("bar")}
-                  accessibilityRole="button"
-                  accessibilityLabel="Gráfico de barras"
-                >
-                  <Ionicons
-                    name="bar-chart-outline"
-                    size={16}
-                    color={chartType === "bar" ? "#FFFFFF" : INK}
-                  />
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={[
-                    styles.toggleBtn,
-                    chartType === "pie" && { backgroundColor: barColor },
-                  ]}
-                  onPress={() => setChartType("pie")}
-                  accessibilityRole="button"
-                  accessibilityLabel="Gráfico de pizza"
-                >
-                  <Ionicons
-                    name="pie-chart-outline"
-                    size={16}
-                    color={chartType === "pie" ? "#FFFFFF" : INK}
-                  />
-                </TouchableOpacity>
-              </View>
-            )}
+            <Text style={styles.chartTitle}>Distribuição no período</Text>
+            <Text style={styles.chartSubtitle}>
+              Ordem decrescente · Desempate alfabético
+            </Text>
           </View>
 
           {loading && !hasData ? (
@@ -122,13 +105,6 @@ export default function MetricPage({
             <Text style={styles.empty}>
               Nenhum dado encontrado neste período.
             </Text>
-          ) : showTable ? (
-            <DistributionTable
-              data={data}
-              labelTitle={labelTitle}
-              valueTitle={valueTitle}
-              formatValue={formatValue}
-            />
           ) : chartType === "pie" ? (
             <PieChart
               data={data}
@@ -147,17 +123,39 @@ export default function MetricPage({
         </View>
 
         {hasData && (
-          <TouchableOpacity
-            style={[styles.tableButton, { borderColor: buttonColor }]}
-            onPress={() => setShowTable((prev) => !prev)}
-            accessibilityRole="button"
-            accessibilityLabel={showTable ? "Ver gráfico" : "Ver tabela"}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.tableButtonText}>
-              {showTable ? "Ver Gráfico" : "Ver Tabela"}
-            </Text>
-          </TouchableOpacity>
+          <View style={styles.selector}>
+            {CHART_OPTIONS.map((option) => {
+              const selected = chartType === option.key;
+              return (
+                <TouchableOpacity
+                  key={option.key}
+                  style={[
+                    styles.selectorBtn,
+                    selected && { backgroundColor: barColor },
+                  ]}
+                  onPress={() => setChartType(option.key)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={`Gráfico de ${option.label.toLowerCase()}`}
+                  activeOpacity={0.7}
+                >
+                  <Ionicons
+                    name={option.icon}
+                    size={18}
+                    color={selected ? COLORS.white : COLORS.ink}
+                  />
+                  <Text
+                    style={[
+                      styles.selectorText,
+                      selected && styles.selectorTextSelected,
+                    ]}
+                  >
+                    {option.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
         )}
 
         {!!status && (
@@ -188,111 +186,107 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 22,
     fontWeight: "700",
-    color: INK,
+    color: COLORS.ink,
   },
   sheet: {
     marginTop: -18,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.white,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
     borderWidth: 1,
-    borderColor: "#E6ECEE",
+    borderColor: COLORS.border,
     padding: 16,
   },
   period: {
     fontSize: 14,
-    color: INK,
+    color: COLORS.ink,
     marginBottom: 12,
   },
   totalCard: {
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: COLORS.white,
     borderRadius: 14,
     paddingVertical: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: "#E6ECEE",
+    borderColor: COLORS.border,
     elevation: 2,
-    shadowColor: "#000",
+    shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
     shadowRadius: 5,
   },
   totalLabel: {
     fontSize: 14,
-    color: "#5C6B71",
+    color: COLORS.textMuted,
   },
   totalValue: {
     fontSize: 26,
     fontWeight: "700",
-    color: INK,
+    color: COLORS.ink,
     marginTop: 2,
   },
   chartCard: {
-    backgroundColor: "#F6F8F8",
+    backgroundColor: COLORS.chartBackground,
     borderRadius: 18,
     padding: 16,
   },
   chartHeaderRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
     marginBottom: 16,
   },
   chartTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: INK,
+    color: COLORS.ink,
   },
   chartSubtitle: {
     fontSize: 12,
-    color: "#5C6B71",
+    color: COLORS.textMuted,
     marginTop: 2,
-  },
-  toggleGroup: {
-    flexDirection: "row",
-    backgroundColor: "#E6ECEE",
-    borderRadius: 10,
-    padding: 3,
-    marginLeft: 8,
-  },
-  toggleBtn: {
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: 8,
   },
   loading: {
     marginVertical: 24,
   },
   empty: {
     fontSize: 14,
-    color: "#5C6B71",
+    color: COLORS.textMuted,
     textAlign: "center",
     marginVertical: 24,
   },
-  tableButton: {
-    minHeight: 48,
+  selector: {
+    flexDirection: "row",
     marginTop: 16,
+    backgroundColor: COLORS.border,
+    borderRadius: 12,
+    padding: 4,
+    gap: 4,
+  },
+  selectorBtn: {
+    flex: 1,
+    minHeight: 44,
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1.5,
-    borderRadius: 10,
-    backgroundColor: "#FFFFFF",
+    gap: 6,
+    borderRadius: 9,
   },
-  tableButtonText: {
+  selectorText: {
     fontSize: 15,
     fontWeight: "600",
-    color: INK,
+    color: COLORS.ink,
+  },
+  selectorTextSelected: {
+    color: COLORS.white,
   },
   status: {
     marginTop: 12,
     fontSize: 12,
-    color: "#5C6B71",
+    color: COLORS.textMuted,
     textAlign: "center",
   },
   statusError: {
-    color: "#B3261E",
+    color: COLORS.error,
   },
 });

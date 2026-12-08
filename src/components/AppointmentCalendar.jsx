@@ -15,6 +15,7 @@ const COLORS = {
   muted: "#B8A3B0",
   border: "#F3E6EE",
   grid: "#DDD",
+  white: "#FFFFFF",
 };
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -35,7 +36,6 @@ export default function AgendaCalendar({
 }) {
   const [view, setView] = useState(parse(selectedDate));
 
-  // Acompanha a data selecionada se ela mudar para outro mês
   useEffect(() => {
     const p = parse(selectedDate);
     setView((v) => (v.year === p.year && v.month === p.month ? v : p));
@@ -50,14 +50,6 @@ export default function AgendaCalendar({
     onMonthChange?.(d);
   }
 
-  function goToday() {
-    const d = new Date(now.getFullYear(), now.getMonth(), 1);
-    setView({ year: d.getFullYear(), month: d.getMonth() });
-    onMonthChange?.(d);
-    onSelectDate(todayKey);
-  }
-
-  // Monta a grade do mês
   const firstWeekday = new Date(view.year, view.month, 1).getDay();
   const daysInMonth = new Date(view.year, view.month + 1, 0).getDate();
   const cells = [
@@ -71,7 +63,6 @@ export default function AgendaCalendar({
 
   return (
     <View style={styles.card}>
-      {/* Cabeçalho */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => changeMonth(-1)} style={styles.arrow}>
           <Ionicons name="chevron-back" size={20} color={COLORS.primary} />
@@ -87,18 +78,12 @@ export default function AgendaCalendar({
         </TouchableOpacity>
       </View>
 
-      <TouchableOpacity onPress={goToday} style={styles.todayBtn}>
-        <Text style={styles.todayBtnText}>Hoje</Text>
-      </TouchableOpacity>
-
-      {/* Dias da semana */}
       <View style={styles.weekRow}>
         {WEEK.map((w) => (
           <Text key={w} style={styles.weekText}>{w}</Text>
         ))}
       </View>
 
-      {/* Grade */}
       <View style={styles.grid}>
         {rows.map((row, r) => (
           <View key={r} style={styles.gridRow}>
@@ -162,7 +147,7 @@ const styles = StyleSheet.create({
     margin: 16,
     padding: 12,
     borderRadius: 20,
-    backgroundColor: "#fff",
+    backgroundColor: COLORS.white,
     borderWidth: 1,
     borderColor: COLORS.border,
     elevation: 3,
@@ -187,15 +172,6 @@ const styles = StyleSheet.create({
   titleBox: { alignItems: "center" },
   month: { fontSize: 18, fontWeight: "700", color: COLORS.text },
   year: { fontSize: 12, color: COLORS.muted, marginTop: 1 },
-  todayBtn: {
-    alignSelf: "center",
-    marginTop: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 4,
-    borderRadius: 0,
-    backgroundColor: "#E0E0E0",
-  },
-  todayBtnText: { fontSize: 12, fontWeight: "600", color: "#000" },
   weekRow: { flexDirection: "row" },
   weekText: {
     width: `${100 / 7}%`,
@@ -206,8 +182,6 @@ const styles = StyleSheet.create({
     marginTop: 12,
     marginBottom: 4,
   },
-
-  // Grade com linhas
   grid: {
     marginTop: 4,
     borderWidth: 1,
@@ -219,12 +193,11 @@ const styles = StyleSheet.create({
     height: 56,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#fff",
+    backgroundColor: COLORS.white,
   },
   cellBorderRight: { borderRightWidth: 1, borderRightColor: COLORS.grid },
   cellBorderBottom: { borderBottomWidth: 1, borderBottomColor: COLORS.grid },
   selectedCell: { backgroundColor: COLORS.soft },
-
   dayText: { fontSize: 15, fontWeight: "500", color: COLORS.text },
   dotsRow: { flexDirection: "row", gap: 2, height: 5, marginTop: 2 },
   dot: { width: 5, height: 5, borderRadius: 1 },

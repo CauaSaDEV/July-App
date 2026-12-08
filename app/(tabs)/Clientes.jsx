@@ -5,6 +5,25 @@ import ClientFormModal from "../../src/components/ClientFormModal";
 import SearchableList from "../../src/components/SearchableList";
 import { colorFromString } from "../../src/utils/randomColor";
 
+const COLORS = {
+  // marca
+  accent: "#B76E79",
+  highlight: "#B76E79",
+
+  // superfícies
+  white: "#F5F0E6",
+  card: "#FFFFFF",
+
+  // textos
+  black: "#000000",
+  text: "#333333",
+  textMuted: "#666666",
+  textLight: "#999999",
+
+  // bordas
+  border: "#EEEEEE",
+};
+
 export default function Clientes() {
   const { query, setQuery, clients, loading, refetch } = useClients();
 
@@ -66,33 +85,33 @@ export default function Clientes() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: COLORS.white,
     paddingHorizontal: 20,
     paddingTop: 16,
   },
   row: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#f9f9f9",
+    backgroundColor: COLORS.card,
     borderRadius: 12,
     padding: 12,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: "#eee",
+    borderColor: COLORS.border,
   },
   avatar: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: "#f4c5e9",
+    backgroundColor: COLORS.highlight,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 12,
   },
-  avatarText: { color: "#000000", fontWeight: "bold", fontSize: 16 },
-  name: { fontSize: 15, fontWeight: "600", color: "#333" },
-  detail: { fontSize: 13, color: "#666", marginTop: 2 },
-  detailMuted: { fontSize: 12, color: "#999", marginTop: 1 },
+  avatarText: { color: COLORS.black, fontWeight: "bold", fontSize: 16 },
+  name: { fontSize: 15, fontWeight: "600", color: COLORS.text },
+  detail: { fontSize: 13, color: COLORS.textMuted, marginTop: 2 },
+  detailMuted: { fontSize: 12, color: COLORS.textLight, marginTop: 1 },
   fab: {
     position: "absolute",
     right: 24,
@@ -100,14 +119,14 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: "#D1779F",
+    backgroundColor: COLORS.accent,
     justifyContent: "center",
     alignItems: "center",
     elevation: 4,
-    shadowColor: "#000",
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 6,
   },
-  fabText: { color: "#fff", fontSize: 30, lineHeight: 32 },
+  fabText: { color: COLORS.white, fontSize: 30, lineHeight: 32 },
 });

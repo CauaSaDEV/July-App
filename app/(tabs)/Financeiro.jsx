@@ -16,7 +16,6 @@ import {
 } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-
 import {
   getFinanceRecords,
   getFinanceSummary,
@@ -29,7 +28,6 @@ import {
   getExpenseCategories,
   createExpenseCategory,
 } from "../../src/services/expenses";
-
 import PendingPaymentsSection from "../../src/components/PendingPaymentSection";
 import MetricPage from "../../src/components/MetricPage";
 import { formatCurrency } from "../../src/utils/date";
@@ -41,17 +39,37 @@ import {
 import TabSwitch from "../../src/components/TabSwitch";
 
 const { width } = Dimensions.get("window");
-
 const COLORS = {
-  primary: "#CE9DBB",
-  dark: "#9E7B92",
-  background: "#FFFFFF",
-  card: "#F9F9F9",
+  primary: "#B76E79",
+  dark: "#B76E79",
+  accent: "#B76E79",
   text: "#333333",
   secondary: "#888888",
+
+  background: "#F5F0E6",
+  card: "#FFFFFF",
+  white: "#FFFFFF",
+  emptyBackground: "#FDFDFD",
+
+  
+  monthPickerBackground: "#E8DFD3",
+  monthPickerBorder: "#EEEEEE",
+  monthPickerText: "#B76E79",
+
+  border: "#EEEEEE",
+  borderStrong: "#DDDDDD",
+  borderLight: "#F0F0F0",
+  divider: "#E8E8E8",
+
   green: "#4CAF50",
   orange: "#E67E22",
   red: "#D9534F",
+
+ 
+  placeholder: "#999999",
+  iconMuted: "#CCCCCC",
+  shadow: "#000000",
+  overlay: "rgba(0,0,0,0.5)",
 };
 
 const METODOS = {
@@ -63,59 +81,47 @@ const METODOS = {
   OTHER: "Outro",
 };
 
+// Cores dos gráficos (topo de cada página) ficam aqui de propósito
 const PAGES = [
-  {
-    key: "count",
-    tab: "Atendimentos",
-    title: "Atendimentos por Profissional",
-    headerColor: "#5CC6D6",
-    barColor: "#2F80ED",
-    buttonColor: "#5CC6D6",
-    labelTitle: "Profissional",
-    valueTitle: "Atendimentos",
-  },
   {
     key: "amount",
     tab: "Valor recebido",
     title: "Valor Recebido por Profissional",
-    headerColor: "#FDB366",
-    barColor: "#F5821F",
-    buttonColor: "#FDB366",
-    labelTitle: "Profissional",
-    valueTitle: "Valor",
+    titleColor: "#ffffff",
+    headerColor: "#007a59",
+    barColor: "#007A59",
+  },
+  {
+    key: "count",
+    tab: "Atendimentos",
+    title: "Atendimentos por Profissional",
+    titleColor: "#ffffff",
+    headerColor: "#2477A9",
+    barColor: "#2477A9",
   },
   {
     key: "service",
     tab: "Serviços",
     title: "Serviços por Tipo",
-    headerColor: "#4FCFA6",
-    barColor: "#27AE82",
-    buttonColor: "#4FCFA6",
-    labelTitle: "Serviço",
-    valueTitle: "Quantidade",
+    titleColor: "#ffffff",
+    headerColor: "#A84E82",
+    barColor: "#A84E82",
   },
-
   {
     key: "expenses",
     tab: "Despesas",
     title: "Despesas por Categoria",
-    headerColor: "#F28B82",
-    barColor: "#D9534F",
-    buttonColor: "#F28B82",
-    labelTitle: "Categoria",
-    valueTitle: "Valor",
+    titleColor: "#ffffff",
+    headerColor: "#B94D00",
+    barColor: "#B94D00",
   },
 ];
 
-// NOVO: abas principais da tela
 const MAIN_TABS = [
   { key: "carteira", label: "Carteira" },
   { key: "despesas", label: "Despesas" },
 ];
 
-// NOVO: o seletor de gráficos da Carteira não mostra mais "Despesas"
-// (o gráfico de despesas agora fica na aba Despesas).
-// "expenses" é o último item, então os índices 0..2 continuam iguais.
 const CARTEIRA_PAGES = PAGES.filter((p) => p.key !== "expenses");
 const EXPENSES_PAGE = PAGES.find((p) => p.key === "expenses");
 
@@ -149,7 +155,6 @@ export default function Financeiro() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  // Mês/Ano selecionado
   const [selectedDate, setSelectedDate] = useState(() => new Date());
 
   const [paidRecords, setPaidRecords] = useState([]);
@@ -162,10 +167,8 @@ export default function Financeiro() {
   const [showValues, setShowValues] = useState(true);
   const [pageIndex, setPageIndex] = useState(0);
 
-  // NOVO: aba principal (abre em Carteira)
   const [mainTab, setMainTab] = useState("carteira");
 
-  // Modal nova despesa
   const [modalVisible, setModalVisible] = useState(false);
   const [categories, setCategories] = useState([]);
   const [saving, setSaving] = useState(false);
@@ -197,12 +200,6 @@ export default function Financeiro() {
 
     return `${isCurrentMonth ? "Este mês" : "Mês selecionado"} · ${month}`;
   }, [selectedDate]);
-
-  /*
-   * =========================================================
-   * CARREGAR FINANCEIRO
-   * =========================================================
-   */
 
   const loadFinance = useCallback(async () => {
     try {
@@ -270,12 +267,6 @@ export default function Financeiro() {
     }
   }
 
-  /*
-   * =========================================================
-   * FILTRO LOCAL POR MÊS/ANO SELECIONADO (Garante isolamento dos gráficos)
-   * =========================================================
-   */
-
   const filteredPaidRecords = useMemo(() => {
     const selYear = selectedDate.getFullYear();
     const selMonth = selectedDate.getMonth();
@@ -286,17 +277,11 @@ export default function Financeiro() {
         record.paymentDate ||
         record.createdAt ||
         record.date;
-      if (!dateStr) return true; // Se não tiver data salva, mantém
+      if (!dateStr) return true;
       const d = new Date(dateStr);
       return d.getFullYear() === selYear && d.getMonth() === selMonth;
     });
   }, [paidRecords, selectedDate]);
-
-  /*
-   * =========================================================
-   * TOTAIS
-   * =========================================================
-   */
 
   const totalReceived = Number(summary?.totalReceived ?? 0);
   const totalPending = Number(summary?.totalPending ?? 0);
@@ -358,12 +343,6 @@ export default function Financeiro() {
     return Object.entries(grouped).map(([name, count]) => ({ name, count }));
   }, [filteredPaidRecords]);
 
-  const expenseByCategory = expenseSummary?.byCategory ?? [];
-  const maxExpenseCategory =
-    expenseByCategory.length > 0
-      ? Math.max(...expenseByCategory.map((c) => Number(c.total ?? 0)))
-      : 0;
-
   function displayValue(value) {
     return showValues ? formatCurrency(value) : "••••••";
   }
@@ -389,8 +368,6 @@ export default function Financeiro() {
     0,
   );
 
-  // ALTERADO: na aba Despesas usa sempre o gráfico de despesas;
-  // na Carteira usa o gráfico escolhido no seletor (atendimentos/valor/serviços)
   const page =
     mainTab === "despesas" ? EXPENSES_PAGE : CARTEIRA_PAGES[pageIndex];
 
@@ -443,7 +420,9 @@ export default function Financeiro() {
       const created = await createExpenseCategory({ name });
       setCategories((prev) => [...prev, created]);
       setForm((f) => ({ ...f, categoryId: created.id, newCategory: "" }));
-    } catch (e) {}
+    } catch (e) {
+      notify("Erro", "Não foi possível criar a categoria.");
+    }
   }
 
   async function saveExpense() {
@@ -470,6 +449,7 @@ export default function Financeiro() {
       setModalVisible(false);
       loadFinance();
     } catch (e) {
+      notify("Erro", "Não foi possível salvar a despesa.");
     } finally {
       setSaving(false);
     }
@@ -480,7 +460,9 @@ export default function Financeiro() {
       try {
         await cancelExpenseEntry(item.id);
         loadFinance();
-      } catch (e) {}
+      } catch (e) {
+        notify("Erro", "Não foi possível cancelar a despesa.");
+      }
     });
   }
 
@@ -522,7 +504,7 @@ export default function Financeiro() {
               onPress={() => changeMonth(-1)}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
-              <Ionicons name="chevron-back" size={20} color={COLORS.dark} />
+              <Ionicons name="chevron-back" size={20} color={COLORS.monthPickerText} />
             </TouchableOpacity>
 
             <Text style={styles.monthText}>
@@ -537,12 +519,12 @@ export default function Financeiro() {
               onPress={() => changeMonth(1)}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
-              <Ionicons name="chevron-forward" size={20} color={COLORS.dark} />
+              <Ionicons name="chevron-forward" size={20} color={COLORS.monthPickerText} />
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* NOVO: TROCA DE ABA CARTEIRA / DESPESAS */}
+        {/* TROCA DE ABA CARTEIRA / DESPESAS */}
         <View style={styles.mainTabWrap}>
           <TabSwitch tabs={MAIN_TABS} value={mainTab} onChange={setMainTab} />
         </View>
@@ -554,10 +536,6 @@ export default function Financeiro() {
             style={styles.loading}
           />
         ) : mainTab === "carteira" ? (
-          /* =====================================================
-           * ABA CARTEIRA (tudo que já existia, menos gráfico e
-           * seção de despesas)
-           * ===================================================== */
           <>
             {/* RECEBIDO / PENDENTE */}
             <View style={styles.cardsRow}>
@@ -634,7 +612,7 @@ export default function Financeiro() {
               />
             </View>
 
-            {/* SELETOR DAS 3 PÁGINAS (ALTERADO: sem "Despesas") */}
+            {/* SELETOR DAS PÁGINAS */}
             <View style={styles.tabs}>
               {CARTEIRA_PAGES.map((item, index) => {
                 const selected = index === pageIndex;
@@ -668,11 +646,9 @@ export default function Financeiro() {
             <MetricPage
               key={page.key}
               title={page.title}
+              titleColor={page.titleColor}
               headerColor={page.headerColor}
               barColor={page.barColor}
-              buttonColor={page.buttonColor}
-              labelTitle={page.labelTitle}
-              valueTitle={page.valueTitle}
               periodLabel={periodLabel}
               {...pageProps}
             />
@@ -688,24 +664,19 @@ export default function Financeiro() {
             <View style={styles.bottomSpacer} />
           </>
         ) : (
-          /* =====================================================
-           * NOVO: ABA DESPESAS (gráfico + seção de despesas)
-           * ===================================================== */
           <>
             {/* GRÁFICO DE DESPESAS */}
             <MetricPage
               key={page.key}
               title={page.title}
+              titleColor={page.titleColor}
               headerColor={page.headerColor}
               barColor={page.barColor}
-              buttonColor={page.buttonColor}
-              labelTitle={page.labelTitle}
-              valueTitle={page.valueTitle}
               periodLabel={periodLabel}
               {...pageProps}
             />
 
-            {/* DESPESAS */}
+            {/* LISTA DE DESPESAS */}
             <View style={[styles.section, { marginTop: 24 }]}>
               <View style={styles.sectionHeaderRow}>
                 <View style={{ flex: 1 }}>
@@ -716,7 +687,7 @@ export default function Financeiro() {
                   style={styles.addButton}
                   onPress={openExpenseModal}
                 >
-                  <Ionicons name="add" size={18} color="#fff" />
+                  <Ionicons name="add" size={18} color={COLORS.white} />
                   <Text style={styles.addButtonText}>Nova</Text>
                 </TouchableOpacity>
               </View>
@@ -795,7 +766,7 @@ export default function Financeiro() {
               <TextInput
                 style={styles.input}
                 placeholder="Ex: Conta de energia"
-                placeholderTextColor="#999"
+                placeholderTextColor={COLORS.placeholder}
                 value={form.title}
                 onChangeText={(t) => setForm((f) => ({ ...f, title: t }))}
               />
@@ -804,7 +775,7 @@ export default function Financeiro() {
               <TextInput
                 style={styles.input}
                 placeholder="0,00"
-                placeholderTextColor="#999"
+                placeholderTextColor={COLORS.placeholder}
                 keyboardType="decimal-pad"
                 value={form.amount}
                 onChangeText={(t) => setForm((f) => ({ ...f, amount: t }))}
@@ -842,7 +813,7 @@ export default function Financeiro() {
                 <TextInput
                   style={[styles.input, { flex: 1, marginBottom: 0 }]}
                   placeholder="Nova categoria"
-                  placeholderTextColor="#999"
+                  placeholderTextColor={COLORS.placeholder}
                   value={form.newCategory}
                   onChangeText={(t) =>
                     setForm((f) => ({ ...f, newCategory: t }))
@@ -852,7 +823,7 @@ export default function Financeiro() {
                   style={styles.newCatBtn}
                   onPress={addCategory}
                 >
-                  <Ionicons name="add" size={20} color="#fff" />
+                  <Ionicons name="add" size={20} color={COLORS.white} />
                 </TouchableOpacity>
               </View>
 
@@ -889,7 +860,7 @@ export default function Financeiro() {
                 disabled={saving}
               >
                 {saving ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator color={COLORS.white} />
                 ) : (
                   <Text style={styles.saveBtnText}>Salvar despesa</Text>
                 )}
@@ -898,36 +869,6 @@ export default function Financeiro() {
           </View>
         </KeyboardAvoidingView>
       </Modal>
-    </View>
-  );
-}
-
-/*
- * ===========================================================
- * COMPONENTES AUXILIARES E ESTILOS
- * ===========================================================
- */
-
-function BarRow({ name, label, ratio, color }) {
-  return (
-    <View style={styles.barItem}>
-      <View style={styles.barHeader}>
-        <Text style={styles.staffName} numberOfLines={1}>
-          {name}
-        </Text>
-        <Text style={styles.countValue}>{label}</Text>
-      </View>
-      <View style={styles.barBackground}>
-        <View
-          style={[
-            styles.bar,
-            {
-              width: `${Math.max(ratio * 100, 3)}%`,
-              backgroundColor: color,
-            },
-          ]}
-        />
-      </View>
     </View>
   );
 }
@@ -946,7 +887,7 @@ function SummaryRow({ label, value, color, bold }) {
 function EmptyChart() {
   return (
     <View style={styles.emptyCard}>
-      <Ionicons name="bar-chart-outline" size={28} color="#CCC" />
+      <Ionicons name="bar-chart-outline" size={28} color={COLORS.iconMuted} />
       <Text style={styles.emptyText}>Nenhum dado encontrado.</Text>
     </View>
   );
@@ -973,22 +914,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  subtitle: { fontSize: 13, color: COLORS.secondary, marginTop: 4 },
 
-  // NOVO: garante que o TabSwitch ocupe a largura toda
   mainTabWrap: { width: "100%", maxWidth: 500 },
 
   monthPicker: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: COLORS.card,
+    backgroundColor: COLORS.monthPickerBackground,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 8,
     marginTop: 14,
     borderWidth: 1,
-    borderColor: "#EEEEEE",
+    borderColor: COLORS.monthPickerBorder,
   },
   monthButton: {
     padding: 4,
@@ -996,7 +935,7 @@ const styles = StyleSheet.create({
   monthText: {
     fontSize: 15,
     fontWeight: "bold",
-    color: COLORS.dark,
+    color: COLORS.monthPickerText,
     textTransform: "capitalize",
   },
 
@@ -1017,9 +956,9 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#EEEEEE",
+    borderColor: COLORS.border,
     elevation: 2,
-    shadowColor: "#000",
+    shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
     shadowRadius: 4,
@@ -1052,7 +991,7 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: "#EEEEEE",
+    borderColor: COLORS.border,
   },
   summaryTitle: {
     fontSize: 15,
@@ -1068,40 +1007,7 @@ const styles = StyleSheet.create({
   },
   summaryLabel: { fontSize: 14, color: COLORS.text },
   summaryValue: { fontSize: 14, fontWeight: "600" },
-  divider: { height: 1, backgroundColor: "#E8E8E8", marginVertical: 8 },
-
-  singleMetricCard: {
-    width: "100%",
-    maxWidth: 500,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: COLORS.card,
-    borderRadius: 15,
-    padding: 16,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "#EEEEEE",
-    elevation: 2,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-  },
-  servicesTotal: {
-    fontSize: 25,
-    fontWeight: "bold",
-    color: COLORS.dark,
-    marginTop: 8,
-  },
-  serviceIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: "#F4E4EE",
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  divider: { height: 1, backgroundColor: COLORS.divider, marginVertical: 8 },
 
   tabs: {
     width: "100%",
@@ -1115,68 +1021,30 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderColor: COLORS.borderStrong,
     alignItems: "center",
-    backgroundColor: "#FFF",
+    backgroundColor: COLORS.white,
   },
   tabText: { fontSize: 12, fontWeight: "600", color: COLORS.text },
-  tabTextSelected: { color: "#FFF", fontWeight: "bold" },
+  tabTextSelected: { color: COLORS.white, fontWeight: "bold" },
 
   section: { width: "100%", maxWidth: 500, marginTop: 8, marginBottom: 20 },
-  sectionHeaderRow: { flexDirection: "row", alignItems: "flex-start" },
-  sectionTitle: { fontSize: 17, fontWeight: "bold", color: COLORS.dark },
-  sectionSubtitle: {
-    fontSize: 12,
-    color: COLORS.secondary,
-    marginTop: 3,
-    marginBottom: 12,
+  sectionHeaderRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    marginBottom: 10,
   },
+  sectionTitle: { fontSize: 17, fontWeight: "bold", color: COLORS.dark },
 
   addButton: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#D1779F",
+    backgroundColor: COLORS.accent,
     paddingVertical: 8,
     paddingHorizontal: 14,
     borderRadius: 20,
   },
-  addButtonText: { color: "#fff", fontWeight: "bold", marginLeft: 4 },
-
-  chartCard: {
-    width: "100%",
-    backgroundColor: COLORS.card,
-    borderRadius: 15,
-    paddingVertical: 20,
-    paddingHorizontal: 16,
-    borderWidth: 1,
-    borderColor: "#EEEEEE",
-    alignItems: "center",
-  },
-  chartInner: { width: "92%", maxWidth: 450, alignSelf: "center" },
-  barItem: { width: "100%", marginBottom: 18 },
-  barHeader: {
-    width: "100%",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 7,
-  },
-  staffName: {
-    flex: 1,
-    fontSize: 13,
-    fontWeight: "600",
-    color: COLORS.text,
-    marginRight: 10,
-  },
-  countValue: { fontSize: 13, fontWeight: "bold", color: COLORS.dark },
-  barBackground: {
-    width: "100%",
-    height: 10,
-    backgroundColor: "#F0E6EC",
-    borderRadius: 10,
-    overflow: "hidden",
-  },
-  bar: { height: "100%", borderRadius: 10 },
+  addButtonText: { color: COLORS.white, fontWeight: "bold", marginLeft: 4 },
 
   expenseItem: {
     flexDirection: "row",
@@ -1186,7 +1054,7 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: "#EEEEEE",
+    borderColor: COLORS.border,
   },
   expenseTitle: { fontSize: 14, fontWeight: "600", color: COLORS.text },
   expenseSub: { fontSize: 12, color: COLORS.secondary, marginTop: 2 },
@@ -1201,11 +1069,11 @@ const styles = StyleSheet.create({
 
   emptyCard: {
     width: "100%",
-    backgroundColor: "#FDFDFD",
+    backgroundColor: COLORS.emptyBackground,
     padding: 22,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#F0F0F0",
+    borderColor: COLORS.borderLight,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1219,11 +1087,11 @@ const styles = StyleSheet.create({
 
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
+    backgroundColor: COLORS.overlay,
     justifyContent: "flex-end",
   },
   modalBox: {
-    backgroundColor: "#FFF",
+    backgroundColor: COLORS.white,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,
@@ -1249,7 +1117,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderColor: COLORS.borderStrong,
     fontSize: 14,
     color: COLORS.text,
     marginBottom: 10,
@@ -1266,14 +1134,14 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: COLORS.card,
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderColor: COLORS.borderStrong,
   },
   chipActive: {
     backgroundColor: COLORS.primary,
     borderColor: COLORS.primary,
   },
   chipText: { fontSize: 12, color: COLORS.text },
-  chipTextActive: { color: "#FFF", fontWeight: "bold" },
+  chipTextActive: { color: COLORS.white, fontWeight: "bold" },
   hint: { fontSize: 12, color: COLORS.secondary, marginBottom: 8 },
   newCatRow: {
     flexDirection: "row",
@@ -1295,5 +1163,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 20,
   },
-  saveBtnText: { color: "#FFF", fontWeight: "bold", fontSize: 16 },
+  saveBtnText: { color: COLORS.white, fontWeight: "bold", fontSize: 16 },
 });

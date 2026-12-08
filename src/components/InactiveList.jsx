@@ -1,14 +1,15 @@
+import React from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
-  Alert,
-  Platform,
-} from "react-native";
-import { activateService } from "../services/catalog";
-import { formatCurrency } from "../utils/date";
-import SearchableList from "./SearchableList";
+  // Alert,
+  // Platform,
+} from 'react-native';
+// import { activateService } from '../services/catalog';
+import { formatCurrency } from '../utils/date';
+import SearchableList from './SearchableList';
 
 export default function InactiveList({
   services = [],
@@ -28,6 +29,7 @@ export default function InactiveList({
       label: s.name,
     }));
 
+  /*
   function handleActivate(service) {
     const executarAtivacao = async () => {
       try {
@@ -38,7 +40,7 @@ export default function InactiveList({
       }
     };
 
-    if (Platform.OS === "web") {
+    if (Platform.OS === 'web') {
       if (
         window.confirm(
           `Tem certeza que deseja ativar "${service.name}"? Ele irá aparecer como opção em novos agendamentos.`
@@ -50,17 +52,18 @@ export default function InactiveList({
     }
 
     Alert.alert(
-      "Ativar serviço",
+      'Ativar serviço',
       `Tem certeza que deseja ativar "${service.name}"? Ele irá aparecer como opção em novos agendamentos.`,
       [
-        { text: "Voltar", style: "cancel" },
+        { text: 'Voltar', style: 'cancel' },
         {
-          text: "Ativar",
+          text: 'Ativar',
           onPress: executarAtivacao,
         },
       ]
     );
   }
+  */
 
   return (
     <SearchableList
@@ -77,8 +80,8 @@ export default function InactiveList({
       belowSearch={belowSearch}
       emptyText={
         query
-          ? "Nenhum serviço inativo encontrado."
-          : "Nenhum serviço inativo no momento."
+          ? 'Nenhum serviço inativo encontrado.'
+          : 'Nenhum serviço inativo no momento.'
       }
       renderItem={({ item }) => (
         <TouchableOpacity
@@ -98,14 +101,14 @@ export default function InactiveList({
             </Text>
           </View>
 
-          {isManager && (
+          {/* {isManager && (
             <TouchableOpacity
               style={styles.activateButton}
               onPress={() => handleActivate(item)}
             >
               <Text style={styles.activateButtonText}>Ativar</Text>
             </TouchableOpacity>
-          )}
+          )} */}
         </TouchableOpacity>
       )}
     />
@@ -114,44 +117,56 @@ export default function InactiveList({
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#f9f9f9",
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f9f9f9',
     borderRadius: 12,
     padding: 14,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: "#eee",
+    borderColor: '#eee',
   },
   rowInactive: {
     opacity: 0.6,
   },
   nameRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
   },
-  name: { fontSize: 15, fontWeight: "600", color: "#333" },
-  detail: { fontSize: 13, color: "#666", marginTop: 4 },
+  name: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#333',
+  },
+  detail: {
+    fontSize: 13,
+    color: '#666',
+    marginTop: 4,
+  },
   badge: {
-    backgroundColor: "#eee",
+    backgroundColor: '#eee',
     borderRadius: 10,
     paddingHorizontal: 8,
     paddingVertical: 2,
     marginLeft: 8,
   },
-  badgeText: { fontSize: 11, color: "#888", fontWeight: "600" },
+  badgeText: {
+    fontSize: 11,
+    color: '#888',
+    fontWeight: '600',
+  },
   activateButton: {
     paddingVertical: 6,
     paddingHorizontal: 10,
   },
   activateButtonText: {
-    color: "#FFFFFF",
+    color: '#FFFFFF',
     fontSize: 12,
-    fontWeight: "600",
-    backgroundColor: "#4CAF50",
+    fontWeight: '600',
+    backgroundColor: '#4CAF50',
     borderRadius: 14,
     paddingVertical: 6,
     paddingHorizontal: 10,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
 });

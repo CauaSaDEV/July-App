@@ -14,6 +14,25 @@ import {
 } from "react-native";
 import { createClient, updateClient } from "../services/clients";
 
+const COLORS = {
+  // marca
+  primary: "#B76E79",
+  dark: "#B76E79",
+  accent: "#B76E79",
+
+  // superfícies
+  white: "#F5F0E6",
+  card: "#FFFFFF",
+
+  // textos
+  text: "#333333",
+  textMuted: "#030303",
+  placeholder: "#A09E9E",
+
+  // bordas
+  border: "#EEEEEE",
+};
+
 function formatPhone(value) {
   if (!value) return "";
 
@@ -116,8 +135,7 @@ export default function ClientFormModal({ visible, client, onClose, onSaved }) {
             value={name}
             onChangeText={setName}
             placeholder="Nome completo"
-            placeholderTextColor= "#a09e9e"
-            
+            placeholderTextColor={COLORS.placeholder}
           />
 
           <Text style={styles.label}>Telefone</Text>
@@ -128,7 +146,7 @@ export default function ClientFormModal({ visible, client, onClose, onSaved }) {
             placeholder="(71) 99999-9999"
             keyboardType="phone-pad"
             maxLength={15}
-            placeholderTextColor= "#a09e9e"
+            placeholderTextColor={COLORS.placeholder}
           />
 
           <Text style={styles.label}>E-mail (opcional)</Text>
@@ -139,7 +157,7 @@ export default function ClientFormModal({ visible, client, onClose, onSaved }) {
             placeholder="cliente@exemplo.com"
             keyboardType="email-address"
             autoCapitalize="none"
-            placeholderTextColor= "#a09e9e"
+            placeholderTextColor={COLORS.placeholder}
           />
 
           <Text style={styles.label}>Observações (opcional)</Text>
@@ -149,12 +167,12 @@ export default function ClientFormModal({ visible, client, onClose, onSaved }) {
             onChangeText={setNotes}
             placeholder="Preferências, alergias, etc."
             multiline
-            placeholderTextColor= "#a09e9e"
+            placeholderTextColor={COLORS.placeholder}
           />
 
           <TouchableOpacity style={styles.submitButton} onPress={handleSubmit} disabled={submitting}>
             {submitting ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color={COLORS.white} />
             ) : (
               <Text style={styles.submitButtonText}>
                 {isEditing ? "Salvar alterações" : "Criar cliente"}
@@ -172,27 +190,27 @@ export default function ClientFormModal({ visible, client, onClose, onSaved }) {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 20, paddingTop: 60, backgroundColor: "#fff", flexGrow: 1 },
-  title: { fontSize: 22, fontWeight: "bold", color: "#9E7B92", marginBottom: 20 },
-  label: { fontSize: 13, color: "#CE9DBB", marginBottom: 6, fontWeight: "600" },
+  container: { padding: 20, paddingTop: 60, backgroundColor: COLORS.white, flexGrow: 1 },
+  title: { fontSize: 22, fontWeight: "bold", color: COLORS.dark, marginBottom: 20 },
+  label: { fontSize: 13, color: COLORS.primary, marginBottom: 6, fontWeight: "600" },
   input: {
     borderWidth: 1,
-    borderColor: "#eee",
+    borderColor: COLORS.border,
     borderRadius: 12,
     padding: 14,
-    backgroundColor: "#f9f9f9",
+    backgroundColor: COLORS.card,
     fontSize: 15,
-    color: "#333",
+    color: COLORS.text,
     marginBottom: 16,
   },
   submitButton: {
-    backgroundColor: "#D1779F",
+    backgroundColor: COLORS.accent,
     borderRadius: 15,
     padding: 16,
     alignItems: "center",
     marginTop: 8,
   },
-  submitButtonText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
+  submitButtonText: { color: COLORS.white, fontWeight: "bold", fontSize: 16 },
   cancelButton: { alignItems: "center", padding: 14, marginTop: 8 },
-  cancelButtonText: { color: "#999", fontSize: 14 },
+  cancelButtonText: { color: COLORS.textMuted, fontSize: 14 },
 });

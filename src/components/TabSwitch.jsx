@@ -2,7 +2,13 @@ import React, { useEffect, useRef, useState } from "react";
 import { Animated, Easing, Text, TouchableOpacity, StyleSheet, View } from "react-native";
 
 const PAD = 4;
-const COLOR_ACTIVE = "#D1779F"; // troque pela cor primária do app
+
+const COLORS = {
+  active: "#B76E79", 
+  track: "#E8DFD3",
+  text: "#666666",
+  textActive: "#FFFFFF",
+};
 
 export default function TabSwitch({ tabs, value, onChange }) {
   const [width, setWidth] = useState(0);
@@ -52,7 +58,7 @@ export default function TabSwitch({ tabs, value, onChange }) {
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
-    backgroundColor: "#f0f0f0",
+    backgroundColor: COLORS.track,
     borderRadius: 14,
     padding: PAD,
     marginBottom: 16,
@@ -63,7 +69,7 @@ const styles = StyleSheet.create({
     bottom: PAD,
     left: PAD,
     borderRadius: 11,
-    backgroundColor: COLOR_ACTIVE,
+    backgroundColor: COLORS.active,
   },
   tab: {
     flex: 1,
@@ -71,6 +77,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  text: { fontSize: 14, fontWeight: "600", color: "#666" },
-  textActive: { color: "#fff" },
+  text: { fontSize: 14, fontWeight: "600", color: COLORS.text },
+  textActive: { color: COLORS.textActive },
 });

@@ -2,6 +2,14 @@ import { useMemo, useState } from "react";
 import { View, Text, TextInput, FlatList, StyleSheet, ActivityIndicator } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
+const COLORS = {
+  primary: "#CE9DBB",
+  card: "#FFFFFF",
+  border: "#EEEEEE",
+  text: "#333333",
+  placeholder: "#999999",
+};
+
 /**
  * Busca + lista reutilizável.
  *
@@ -51,28 +59,26 @@ export default function SearchableList({
   return (
     <View style={[{ flex: 1 }, style]}>
       {/* Container da barra de busca com ícone */}
-
-
       <View style={styles.searchContainer}>
         <Ionicons
           name="search-outline"
           size={iconSize}
-          color="#999"
+          color={COLORS.placeholder}
           style={styles.searchIcon}
         />
         <TextInput
           style={styles.searchInput}
           placeholder={searchPlaceholder}
-          placeholderTextColor="#999"
+          placeholderTextColor={COLORS.placeholder}
           value={searchValue}
           onChangeText={handleChange}
         />
       </View>
 
       {belowSearch}
-      
+
       {loading && displayedItems.length === 0 ? (
-        <ActivityIndicator size="large" color="#CE9DBB" style={{ marginTop: 20 }} />
+        <ActivityIndicator size="large" color={COLORS.primary} style={{ marginTop: 20 }} />
       ) : (
         <FlatList
           data={displayedItems}
@@ -92,9 +98,9 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#f9f9f9",
+    backgroundColor: COLORS.card,
     borderWidth: 1,
-    borderColor: "#eee",
+    borderColor: COLORS.border,
     borderRadius: 15,
     paddingHorizontal: 12,
     marginBottom: 16,
@@ -106,8 +112,8 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     fontSize: 15,
-    color: "#333",
+    color: COLORS.text,
   },
   list: { paddingBottom: 150 },
-  empty: { textAlign: "center", color: "#999", marginTop: 40 },
+  empty: { textAlign: "center", color: COLORS.placeholder, marginTop: 40 },
 });

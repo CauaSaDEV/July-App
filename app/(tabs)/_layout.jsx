@@ -10,6 +10,20 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
+const COLORS = {
+  // cabeçalho
+  white: "#B76E79",
+  headerBorder: "#DBDBDB",
+  headerTitle: "#ffffff",
+
+  // barra de navegação
+  tabBarBackground: "#ffffff",
+  tabInactive: "#B76E79",
+
+  // auxiliares
+  shadow: "#000000",
+};
+
 const PAGE_TITLES = {
   "/Home": "Início",
   "/Agendamentos": "Agendamentos",
@@ -108,8 +122,8 @@ function CustomTabBar({ state, descriptors }) {
           }
         };
 
-        const activeColor = "#ffffff";
-        const inactiveColor = "#8e8e93";
+        const activeColor = COLORS.white;
+        const inactiveColor = COLORS.tabInactive;
         const currentColor = isFocused ? activeColor : inactiveColor;
 
         const renderIcon = () => {
@@ -122,7 +136,7 @@ function CustomTabBar({ state, descriptors }) {
             case "Clientes":
               return <Ionicons name={isFocused ? "people" : "people-outline"} size={iconSize} color={currentColor} />;
             case "Servicos":
-              return <Ionicons name={isFocused ? "cut" : "cut-outline"} size={iconSize} color={currentColor} />;
+              return <Ionicons name={isFocused ? "briefcase" : "briefcase-outline"} size={iconSize} color={currentColor} />;
             case "Financeiro":
               return (
                 <Text
@@ -186,19 +200,19 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   header: {
-    backgroundColor: "#ffffff",
+    backgroundColor: COLORS.white,
     borderBottomWidth: 0.5,
-    borderBottomColor: "#dbdbdb",
+    borderBottomColor: COLORS.headerBorder,
   },
   headerTitle: {
     fontWeight: "bold",
-    color: "#db8a8a",
+    color: COLORS.headerTitle,
   },
   tabBarFloating: {
     position: "absolute",
-    backgroundColor: "#eeeeee",
+    backgroundColor: COLORS.tabBarBackground,
     flexDirection: "row",
-    shadowColor: "#000000",
+    shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.15,
     shadowRadius: 10,

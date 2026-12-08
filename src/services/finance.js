@@ -32,7 +32,7 @@ export async function markRecordPaid(
   return data;
 }
 
-// GET /finance/summary
+
 export async function getFinanceSummary(start, end) {
   const { data } = await api.get("/finance/summary", {
     params: {

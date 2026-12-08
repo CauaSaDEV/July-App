@@ -14,8 +14,27 @@ import {
 } from "react-native";
 import { createService, updateService } from "../services/catalog";
 
+const COLORS = {
+  // marca
+  primary: "#B76E79",
+  dark: "#B76E79",
+  accent: "#B76E79",
+
+  // superfícies
+  white: "#F5F0E6",
+  card: "#FFFFFF",
+
+  // textos
+  text: "#333333",
+  textMuted: "#000000",
+  placeholder: "#A09E9E",
+
+  // bordas
+  border: "#EEEEEE",
+};
+
 /**
- * @param {object|null} service serviço a editar; null = criação
+ * @param {object|null} service 
  */
 export default function ServiceFormModal({ visible, service, onClose, onSaved }) {
   const [name, setName] = useState("");
@@ -35,7 +54,6 @@ export default function ServiceFormModal({ visible, service, onClose, onSaved })
   async function handleSubmit() {
     if (!name.trim()) {
       Alert.alert("Atenção", "Informe o nome do serviço.");
-      
       return;
     }
 
@@ -85,8 +103,7 @@ export default function ServiceFormModal({ visible, service, onClose, onSaved })
             value={name}
             onChangeText={setName}
             placeholder="Alongamento"
-            placeholderTextColor= "#a09e9e"
-
+            placeholderTextColor={COLORS.placeholder}
           />
 
           <Text style={styles.label}>Preço padrão (R$)</Text>
@@ -95,9 +112,7 @@ export default function ServiceFormModal({ visible, service, onClose, onSaved })
             value={price}
             onChangeText={setPrice}
             placeholder="0.00"
-            placeholderTextColor= "#a09e9e"
-
-
+            placeholderTextColor={COLORS.placeholder}
             keyboardType="decimal-pad"
           />
 
@@ -107,14 +122,13 @@ export default function ServiceFormModal({ visible, service, onClose, onSaved })
             value={duration}
             onChangeText={setDuration}
             placeholder="60"
-            placeholderTextColor= "#a09e9e"
-
+            placeholderTextColor={COLORS.placeholder}
             keyboardType="number-pad"
           />
 
           <TouchableOpacity style={styles.submitButton} onPress={handleSubmit} disabled={submitting}>
             {submitting ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color={COLORS.white} />
             ) : (
               <Text style={styles.submitButtonText}>
                 {isEditing ? "Salvar alterações" : "Criar serviço"}
@@ -132,27 +146,27 @@ export default function ServiceFormModal({ visible, service, onClose, onSaved })
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 20, paddingTop: 60, backgroundColor: "#fff", flexGrow: 1 },
-  title: { fontSize: 22, fontWeight: "bold", color: "#9E7B92", marginBottom: 20 },
-  label: { fontSize: 13, color: "#CE9DBB", marginBottom: 6, fontWeight: "600" },
+  container: { padding: 20, paddingTop: 60, backgroundColor: COLORS.white, flexGrow: 1 },
+  title: { fontSize: 22, fontWeight: "bold", color: COLORS.dark, marginBottom: 20 },
+  label: { fontSize: 13, color: COLORS.primary, marginBottom: 6, fontWeight: "600" },
   input: {
     borderWidth: 1,
-    borderColor: "#eee",
+    borderColor: COLORS.border,
     borderRadius: 12,
     padding: 14,
-    backgroundColor: "#f9f9f9",
+    backgroundColor: COLORS.card,
     fontSize: 15,
-    color: "#333",
+    color: COLORS.text,
     marginBottom: 16,
   },
   submitButton: {
-    backgroundColor: "#D1779F",
+    backgroundColor: COLORS.accent,
     borderRadius: 15,
     padding: 16,
     alignItems: "center",
     marginTop: 8,
   },
-  submitButtonText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
+  submitButtonText: { color: COLORS.white, fontWeight: "bold", fontSize: 16 },
   cancelButton: { alignItems: "center", padding: 14, marginTop: 8 },
-  cancelButtonText: { color: "#999", fontSize: 14 },
+  cancelButtonText: { color: COLORS.textMuted, fontSize: 14 },
 });

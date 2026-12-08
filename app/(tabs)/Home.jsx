@@ -24,6 +24,40 @@ import {
   cancelAppointment,
 } from '../../src/services/appointments';
 
+const COLORS = {
+  primary: '#B76E79',
+  primaryDark: '#B76E79',
+  primaryMedium: '#B76E79',
+  primaryLight: '#FAF0F5',
+  primarySurface: '#FAF0F5',
+
+  statusScheduled: '#D1779F',
+  statusDone: '#4CAF50',
+  statusCanceled: '#bbbbbb',
+  statusFallback: '#fcfcfc',
+  danger: '#FF6B6B',
+
+  whatsapp: '#25D366',
+  whatsappBg: '#E8F8EE',
+
+  background: '#F5F0E6',
+  surface: '#f9f9f9',
+  emptyBackground: '#FDFDFD',
+  dropdownActive: '#F5F5F5',
+
+  border: '#eeeeee',
+  borderLight: '#F0F0F0',
+  dropdownBorder: '#E5E5E5',
+  dropdownDivider: '#F2F2F2',
+
+  textPrimary: '#333333',
+  textSecondary: '#888888',
+  textMuted: '#999999',
+  textDarkMuted: '#555555',
+  white: '#ffffff',
+  shadow: '#000000',
+};
+
 const ROLE_LABELS = {
   MANAGER: 'Gerente',
   STAFF: 'Funcionário(a)',
@@ -136,8 +170,6 @@ export default function Home() {
     ]);
   }
 
-  // Mesmo padrão da tela de Agendamentos: se o agendamento não traz o
-  // telefone, busca na lista de clientes pelo clientId.
   function getPhone(item) {
     const direct = item.clientPhone || item.client?.phone;
     if (direct) return direct;
@@ -189,8 +221,6 @@ export default function Home() {
     },
   ];
 
-  // A confirmação já acontece no FinishAppointmentModal,
-  // então não é preciso um segundo Alert aqui.
   async function handleConfirmFinish(id, paymentDetails) {
     setSubmitting(true);
     try {
@@ -235,7 +265,6 @@ export default function Home() {
 
   return (
     <View style={styles.root}>
-      
       {/* Cabeçalho fixo, acima do backdrop */}
       <View style={[styles.header, { padding: width * 0.05 }]}>
         <View style={styles.welcomeBox}>
@@ -283,7 +312,7 @@ export default function Home() {
                   <Ionicons
                     name={item.icon}
                     size={20}
-                    color={item.danger ? '#fff' : '#9E7B92'}
+                    color={item.danger ? COLORS.white : COLORS.primaryDark}
                   />
                 </TouchableOpacity>
                 <Text style={styles.fanLabel}>{item.label}</Text>
@@ -308,14 +337,18 @@ export default function Home() {
                 ],
               }}
             >
-              <Ionicons name="settings-outline" size={22} color="#9E7B92" />
+              <Ionicons
+                name="settings-outline"
+                size={22}
+                color={COLORS.primaryDark}
+              />
             </Animated.View>
           </TouchableOpacity>
         </View>
       </View>
 
       <ScrollView
-        style={{ backgroundColor: '#ffffff' }}
+        style={{ backgroundColor: COLORS.background }}
         contentContainerStyle={[
           styles.container,
           { paddingHorizontal: width * 0.05, paddingBottom: width * 0.05 },
@@ -324,7 +357,7 @@ export default function Home() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor="#CE9DBB"
+            tintColor={COLORS.primary}
           />
         }
       >
@@ -378,7 +411,7 @@ export default function Home() {
           {dataLoading ? (
             <ActivityIndicator
               size="small"
-              color="#CE9DBB"
+              color={COLORS.primary}
               style={{ marginTop: 10 }}
             />
           ) : nextAppointments.length === 0 ? (
@@ -405,7 +438,11 @@ export default function Home() {
                     disabled={submitting}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
-                    <Ionicons name="logo-whatsapp" size={22} color="#25D366" />
+                    <Ionicons
+                      name="logo-whatsapp"
+                      size={28}
+                      color={COLORS.whatsapp}
+                    />
                   </TouchableOpacity>
 
                   <View style={styles.appointmentHeader}>
@@ -479,7 +516,7 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#ffffff' },
+  root: { flex: 1, backgroundColor: COLORS.background },
   header: {
     alignItems: 'center',
     zIndex: 10,
@@ -495,24 +532,25 @@ const styles = StyleSheet.create({
   welcomeBox: {
     width: '100%',
     maxWidth: 500,
-    backgroundColor: '#f4c5e9',
+    backgroundColor: COLORS.white,
     padding: 20,
     paddingRight: 70,
     minHeight: 130,
     borderRadius: 15,
+    overflow: 'hidden',
     marginBottom: 0,
     zIndex: 10,
   },
   title: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#9E7B92',
+    color: COLORS.primaryDark,
     marginBottom: 5,
   },
   roleTag: {
     marginTop: 8,
     fontSize: 12,
-    color: '#9E7B92',
+    color: COLORS.primaryDark,
     fontWeight: '600',
   },
   gearButton: {
@@ -522,7 +560,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.primarySurface,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 2,
@@ -539,23 +577,23 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.white,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 3,
-    shadowColor: '#000',
+    shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
   },
   fanButtonDanger: {
-    backgroundColor: '#FF6B6B',
+    backgroundColor: COLORS.danger,
   },
   fanLabel: {
     marginTop: 3,
     fontSize: 10,
     fontWeight: '600',
-    color: '#9E7B92',
+    color: COLORS.primaryDark,
   },
   section: {
     width: '100%',
@@ -573,27 +611,27 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#9E7B92',
+    color: COLORS.primaryDark,
   },
   emptyCard: {
-    backgroundColor: '#fdfdfd',
+    backgroundColor: COLORS.emptyBackground,
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#f0f0f0',
+    borderColor: COLORS.borderLight,
     alignItems: 'center',
   },
   emptyText: {
     fontSize: 14,
-    color: '#999',
+    color: COLORS.textMuted,
   },
   appointmentCard: {
-    backgroundColor: '#f9f9f9',
+    backgroundColor: COLORS.surface,
     borderRadius: 12,
     padding: 12,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#eee',
+    borderColor: COLORS.border,
   },
   appointmentHeader: {
     flexDirection: 'row',
@@ -601,7 +639,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   appointmentTimeBox: {
-    backgroundColor: '#f4c5e9',
+    backgroundColor: COLORS.primaryLight,
     borderRadius: 8,
     paddingVertical: 6,
     paddingHorizontal: 10,
@@ -610,38 +648,38 @@ const styles = StyleSheet.create({
   appointmentTime: {
     fontSize: 13,
     fontWeight: 'bold',
-    color: '#9E7B92',
+    color: COLORS.primaryDark,
     textAlign: 'center',
   },
   appointmentDay: {
     fontSize: 11,
-    color: '#9E7B92',
+    color: COLORS.primaryDark,
     textAlign: 'center',
     textTransform: 'capitalize',
   },
   appointmentInfo: {
     flex: 1,
-    paddingRight: 40,
+    paddingRight: 52,
   },
   appointmentClient: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: COLORS.textPrimary,
   },
   appointmentDetail: {
     fontSize: 12,
-    color: '#888',
+    color: COLORS.textSecondary,
     marginTop: 2,
   },
   appointmentNotes: {
     fontSize: 12,
-    color: '#9E7B92',
+    color: COLORS.primaryDark,
     fontStyle: 'italic',
     marginTop: 4,
   },
   appointmentClientNotes: {
     fontSize: 12,
-    color: '#888',
+    color: COLORS.textSecondary,
     marginTop: 2,
   },
   actionsRow: {
@@ -652,47 +690,50 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 8,
     right: 8,
-    padding: 6,
-    borderRadius: 20,
-    backgroundColor: '#E8F8EE',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.whatsappBg,
     zIndex: 1,
   },
   finishButton: {
     flex: 1,
-    backgroundColor: '#CE9DBB',
+    backgroundColor: COLORS.primary,
     paddingVertical: 8,
     borderRadius: 8,
     alignItems: 'center',
   },
   finishText: {
-    color: '#fff',
+    color: COLORS.white,
     fontWeight: 'bold',
     fontSize: 12,
   },
   cancelButton: {
     flex: 1,
-    backgroundColor: '#FF6B6B',
+    backgroundColor: COLORS.danger,
     paddingVertical: 8,
     borderRadius: 8,
     alignItems: 'center',
   },
   cancelText: {
-    color: '#fff',
+    color: COLORS.white,
     fontWeight: 'bold',
     fontSize: 12,
   },
   dropdownArrow: {
     fontSize: 11,
-    color: '#888',
+    color: COLORS.textSecondary,
     marginLeft: 8,
   },
   dropdownList: {
     marginTop: 8,
     alignSelf: 'flex-end',
     minWidth: 130,
-    backgroundColor: '#fff',
+    backgroundColor: COLORS.white,
     borderWidth: 1,
-    borderColor: '#e5e5e5',
+    borderColor: COLORS.dropdownBorder,
     borderRadius: 10,
     overflow: 'hidden',
   },
@@ -703,22 +744,22 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#f2f2f2',
+    borderBottomColor: COLORS.dropdownDivider,
   },
   dropdownItemActive: {
-    backgroundColor: '#f5f5f5',
+    backgroundColor: COLORS.dropdownActive,
   },
   dropdownItemText: {
     fontSize: 14,
-    color: '#555',
+    color: COLORS.textDarkMuted,
   },
   dropdownItemTextActive: {
     fontWeight: 'bold',
-    color: '#333',
+    color: COLORS.textPrimary,
   },
   dropdownCheck: {
     marginLeft: 12,
-    color: '#555',
+    color: COLORS.textDarkMuted,
     fontWeight: 'bold',
   },
 });
