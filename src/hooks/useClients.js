@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getClients } from "../services/clients";
+import { getClients, createClient as createClientService, updateClient as updateClientService } from "../services/clients";
 
 export function useClients() {
   const [query, setQuery] = useState("");
@@ -14,7 +14,7 @@ export function useClients() {
     setError(null);
     try {
       const data = await getClients(q ? { q } : {});
-      if (id !== requestId.current) return; // resposta antiga, ignora
+      if (id !== requestId.current) return;
       setClients(data);
     } catch (err) {
       if (id !== requestId.current) return;
@@ -26,12 +26,11 @@ export function useClients() {
 
   useEffect(() => {
     const q = query.trim();
-    const delay = q ? 400 : 0; // busca vazia carrega na hora
+    const delay = q ? 400 : 0;
     const timeout = setTimeout(() => fetchClients(q), delay);
     return () => clearTimeout(timeout);
   }, [query, fetchClients]);
 
-  // ao desmontar, invalida qualquer requisição pendente
   useEffect(() => {
     return () => {
       requestId.current++;
@@ -40,5 +39,13 @@ export function useClients() {
 
   const refetch = useCallback(() => fetchClients(query.trim()), [fetchClients, query]);
 
-  return { query, setQuery, clients, loading, error, refetch };
+  const createClient = useCallback(async (payload) => {
+    return await createClientService(payload);
+  }, []);
+
+  const updateClient = useCallback(async (id, payload) => {
+    return await updateClientService(id, payload);
+  }, []);
+
+  return { query, setQuery, clients, loading, error, refetch, createClient, updateClient };
 }

@@ -11,10 +11,15 @@ export function getCurrentMonthRange() {
  * Retorna o intervalo (início e fim) do mês de uma data qualquer, em ISO-8601 UTC.
  * @param {Date} date
  */
-export function getMonthRange(date) {
-  const start = new Date(date.getFullYear(), date.getMonth(), 1, 0, 0, 0);
-  const end = new Date(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59);
-  return { start: start.toISOString(), end: end.toISOString() };
+
+export function getMonthRange(date = new Date()) {
+  const year = date.getFullYear();
+  const month = date.getMonth();
+
+  return {
+    start: new Date(year, month, 1, 0, 0, 0).toISOString(),
+    end: new Date(year, month + 1, 0, 23, 59, 59).toISOString(),
+  };
 }
  
 /**

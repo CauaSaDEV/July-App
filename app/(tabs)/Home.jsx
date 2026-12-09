@@ -35,7 +35,7 @@ const COLORS = {
   statusDone: '#4CAF50',
   statusCanceled: '#bbbbbb',
   statusFallback: '#fcfcfc',
-  danger: '#FF6B6B',
+  danger: '#DC2626',
 
   whatsapp: '#25D366',
   whatsappBg: '#E8F8EE',

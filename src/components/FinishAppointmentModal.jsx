@@ -13,6 +13,31 @@ import {
   Platform,
 } from "react-native";
 
+const COLORS = {
+  primary: "#B76E79",
+  primaryDark: "#B76E79",
+  primaryMedium: "#B76E79",
+  primaryLight: "#FAF0F5",
+  primarySurface: "#FAF0F5",
+
+  buttonBg: "#B76E79",
+  buttonText: "#FFFFFF",
+
+  success: "#2E7D32",
+  background: "#F5F0E6",
+  surface: "#FFFFFF",
+  overlay: "rgba(0,0,0,0.5)",
+
+  border: "#DDD",
+  textPrimary: "#B76E79",
+  textSecondary: "#555555",
+  textMuted: "#666666",
+  textPlaceholder: "#999999",
+  textCancel: "#777777",
+  inputText: "#000000",
+  white: "#FFFFFF",
+};
+
 const PAYMENT_METHODS = [
   { id: "CASH", label: "Dinheiro" },
   { id: "PIX", label: "Pix" },
@@ -49,8 +74,6 @@ export default function FinishAppointmentModal({
   const [discountText, setDiscountText] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // O GET /appointments não retorna preço, então pode vir vazio.
-  // Nesse caso o campo fica em branco e o backend usa o defaultPrice do serviço.
   const knownPrice =
     appointment?.price ??
     appointment?.service?.price ??
@@ -104,7 +127,6 @@ export default function FinishAppointmentModal({
         paymentMethod: isPending ? null : paymentMethod,
         discount,
       };
-      // Sem valor informado: o backend usa o defaultPrice do serviço
       if (amount != null) payload.amount = amount;
 
       await onConfirm(appointment.id, payload);
@@ -156,7 +178,7 @@ export default function FinishAppointmentModal({
                   onChangeText={setAmountText}
                   keyboardType="decimal-pad"
                   placeholder="Preço do serviço"
-                  placeholderTextColor="#999"
+                  placeholderTextColor={COLORS.textPlaceholder}
                 />
               </View>
               <View style={{ flex: 1, marginLeft: 8 }}>
@@ -167,7 +189,7 @@ export default function FinishAppointmentModal({
                   onChangeText={setDiscountText}
                   keyboardType="decimal-pad"
                   placeholder="0,00"
-                  placeholderTextColor="#999"
+                  placeholderTextColor={COLORS.textPlaceholder}
                 />
               </View>
             </View>
@@ -252,7 +274,7 @@ export default function FinishAppointmentModal({
                 disabled={submitting}
               >
                 {submitting ? (
-                  <ActivityIndicator size="small" color="#FFF" />
+                  <ActivityIndicator size="small" color={COLORS.buttonText} />
                 ) : (
                   <Text style={styles.confirmText}>Confirmar</Text>
                 )}
@@ -268,7 +290,7 @@ export default function FinishAppointmentModal({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
+    backgroundColor: COLORS.overlay,
     justifyContent: "center",
     alignItems: "center",
     padding: 20,
@@ -277,7 +299,7 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 400,
     maxHeight: "90%",
-    backgroundColor: "#FFF",
+    backgroundColor: COLORS.background,
     borderRadius: 16,
     padding: 20,
     elevation: 5,
@@ -285,11 +307,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#333",
+    color: COLORS.primaryDark,
   },
   subtitle: {
     fontSize: 14,
-    color: "#666",
+    color: COLORS.textMuted,
     marginTop: 4,
     marginBottom: 16,
   },
@@ -299,37 +321,37 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderColor: COLORS.border,
     borderRadius: 8,
     paddingVertical: 10,
     paddingHorizontal: 12,
     fontSize: 15,
-    color: "#000",
-    backgroundColor: "#FFF",
+    color: COLORS.inputText,
+    backgroundColor: COLORS.white,
   },
   amountBox: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: "#F8F8F8",
+    backgroundColor: COLORS.white,
     padding: 12,
     borderRadius: 8,
     marginBottom: 16,
   },
   amountLabel: {
     fontSize: 14,
-    color: "#555",
+    color: COLORS.textSecondary,
     fontWeight: "600",
   },
   amountValue: {
     fontSize: 16,
     fontWeight: "bold",
-    color: "#2E7D32",
+    color: COLORS.success,
   },
   label: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#444",
+    color: COLORS.textPrimary,
     marginBottom: 10,
   },
   statusRow: {
@@ -343,8 +365,8 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#DDD",
-    backgroundColor: "#FFF",
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.white,
   },
   methodList: {
     gap: 8,
@@ -355,19 +377,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#DDD",
-    backgroundColor: "#FFF",
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.white,
   },
   methodOptionSelected: {
-    borderColor: "#CE9DBB",
-    backgroundColor: "#FDF5F9",
+    borderColor: COLORS.buttonBg,
+    backgroundColor: COLORS.buttonBg,
   },
   methodText: {
     fontSize: 14,
-    color: "#555",
+    color: COLORS.textSecondary,
   },
   methodTextSelected: {
-    color: "#9E7B92",
+    color: COLORS.buttonText,
     fontWeight: "bold",
   },
   actions: {
@@ -376,23 +398,26 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   cancelButton: {
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 8,
   },
   cancelText: {
-    color: "#777",
+    color: COLORS.textCancel,
     fontWeight: "600",
   },
   confirmButton: {
-    backgroundColor: "#CE9DBB",
+    backgroundColor: COLORS.buttonBg,
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 8,
     alignItems: "center",
   },
   confirmText: {
-    color: "#FFF",
+    color: COLORS.buttonText,
     fontWeight: "bold",
   },
 });

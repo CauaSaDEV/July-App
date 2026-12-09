@@ -13,6 +13,27 @@ import {
 } from "react-native";
 import { resetUserPassword } from "../services/users";
 
+const COLORS = {
+  primary: "#B76E79",
+  primaryDark: "#B76E79",
+  primaryMedium: "#B76E79",
+  primaryLight: "#FAF0F5",
+  primarySurface: "#FAF0F5",
+
+  buttonBg: "#B76E79",
+    buttonText: "#FFFFFF",
+  background: "#F5F0E6",
+  overlay: "rgba(0,0,0,0.5)",
+
+  border: "#DDD",
+  textPrimary: "#333333",
+  textSecondary: "#666666",
+  textPlaceholder: "#999999",
+  textCancel: "#777777",
+  inputText: "#000000",
+  white: "#FFFFFF",
+};
+
 /**
  * @param {object|null} user usuário que terá a senha redefinida
  */
@@ -59,17 +80,20 @@ export default function ResetPasswordModal({ visible, user, onClose }) {
             value={password}
             onChangeText={setPassword}
             placeholder="Nova senha (mín. 6 caracteres)"
-            placeholderTextColor="#bebebe"
-
+            placeholderTextColor={COLORS.textPlaceholder}
             secureTextEntry
             autoCapitalize="none"
           />
 
           <TouchableOpacity style={styles.submitButton} onPress={handleSubmit} disabled={submitting}>
-            {submitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitButtonText}>Salvar nova senha</Text>}
+            {submitting ? (
+              <ActivityIndicator color={COLORS.buttonText} />
+            ) : (
+              <Text style={styles.submitButtonText}>Salvar nova senha</Text>
+            )}
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
+          <TouchableOpacity style={styles.cancelButton} onPress={onClose} disabled={submitting}>
             <Text style={styles.cancelButtonText}>Cancelar</Text>
           </TouchableOpacity>
         </View>
@@ -79,21 +103,64 @@ export default function ResetPasswordModal({ visible, user, onClose }) {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "center", alignItems: "center", padding: 24 },
-  card: { backgroundColor: "#fff", borderRadius: 20, padding: 24, width: "100%", maxWidth: 400 },
-  title: { fontSize: 18, fontWeight: "bold", color: "#9E7B92" },
-  subtitle: { fontSize: 14, color: "#888", marginBottom: 16, marginTop: 2 },
+  backdrop: {
+    flex: 1,
+    backgroundColor: COLORS.overlay,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  card: {
+    backgroundColor: COLORS.background,
+    borderRadius: 20,
+    padding: 24,
+    width: "100%",
+    maxWidth: 400,
+    elevation: 5,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: COLORS.primaryDark,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: COLORS.textSecondary,
+    marginBottom: 16,
+    marginTop: 2,
+  },
   input: {
     borderWidth: 1,
-    borderColor: "#eee",
+    borderColor: COLORS.border,
     borderRadius: 12,
     padding: 14,
-    backgroundColor: "#f9f9f9",
+    backgroundColor: COLORS.white,
+    color: COLORS.inputText,
     fontSize: 15,
     marginBottom: 16,
   },
-  submitButton: { backgroundColor: "#D1779F", borderRadius: 15, padding: 14, alignItems: "center" },
-  submitButtonText: { color: "#fff", fontWeight: "bold" },
-  cancelButton: { alignItems: "center", padding: 12, marginTop: 8 },
-  cancelButtonText: { color: "#999" },
+  submitButton: {
+    backgroundColor: COLORS.buttonBg,
+    borderRadius: 15,
+    padding: 14,
+    alignItems: "center",
+  },
+  submitButtonText: {
+    color: COLORS.buttonText,
+    fontWeight: "bold",
+    fontSize: 15,
+  },
+  cancelButton: {
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 15,
+    alignItems: "center",
+    padding: 12,
+    marginTop: 10,
+  },
+  cancelButtonText: {
+    color: COLORS.textCancel,
+    fontWeight: "600",
+  },
 });

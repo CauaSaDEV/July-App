@@ -20,9 +20,34 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import SelectModal from "./SelectModal";
 import { formatTime } from "../utils/date";
 
+// Todas as cores do componente ficam aqui
+const colors = {
+    primary: "#B76E79",
+
+    background: "#F5F0E6",
+    inputBackground: "#FFFFFF",
+
+    white: "#ffffff",
+    black: "#000000",
+
+    textPrimary: "#B76E79",
+    textSecondary: "#666666",
+    textMuted: "#999999",
+    placeholder: "#5c3940",
+
+    border: "#cccccc",
+    borderLight: "#e3e3e3",
+    divider: "#eeeeee",
+
+    surfaceMuted: "#f9f9f9",
+    handle: "#cccccc",
+    overlay: "rgba(0, 0, 0, 0.4)",
+};
+
 const SCREEN_HEIGHT = Dimensions.get("window").height;
 const COLLAPSED_HEIGHT = SCREEN_HEIGHT * 0.75;
 const EXPANDED_HEIGHT = SCREEN_HEIGHT * 0.90;
+const IOS_SAFE_BOTTOM = 34;
 
 function defaultTime(hours, minutes) {
     const d = new Date();
@@ -99,7 +124,6 @@ export default function AppointmentFormModal({
 
     const modalHeight = useRef(new Animated.Value(COLLAPSED_HEIGHT)).current;
     const isExpanded = useRef(false);
-
     const panResponder = useRef(
         PanResponder.create({
             onStartShouldSetPanResponder: () => true,
@@ -115,7 +139,7 @@ export default function AppointmentFormModal({
             onPanResponderRelease: (_, gestureState) => {
                 const currentH = (isExpanded.current ? EXPANDED_HEIGHT : COLLAPSED_HEIGHT) - gestureState.dy;
 
-                if (gestureState.dy > 180 || gestureState.vy > 1.2) {
+                if (gestureState.dy > 180 || (gestureState.vy > 1.2 && gestureState.dy > 40)) {
                     Animated.timing(modalHeight, {
                         toValue: 0,
                         duration: 200,
@@ -224,7 +248,7 @@ export default function AppointmentFormModal({
         if (Platform.OS === "android") {
             setTimePicker(null);
         }
-        if (!selected) return;
+        if (event?.type === "dismissed" || !selected) return;
 
         if (timePicker === "date") {
             setDate(selected);
@@ -246,108 +270,154 @@ export default function AppointmentFormModal({
             presentationStyle="overFullScreen"
             onRequestClose={onClose}
         >
-            <TouchableWithoutFeedback onPress={onClose}>
-                <View style={styles.modalOverlay}>
-                    <TouchableWithoutFeedback onPress={() => {}}>
-                        <Animated.View
-                            style={[styles.modalContent, { height: modalHeight }]}
-                        >
-                            <KeyboardAvoidingView
-                                behavior={Platform.OS === "ios" ? "padding" : undefined}
-                                style={{ flex: 1 }}
+            {/* Raiz única: o seletor é posicionado em relação a ela (tela inteira) */}
+            <View style={styles.modalRoot}>
+                <TouchableWithoutFeedback onPress={onClose}>
+                    <View style={styles.modalOverlay}>
+                        <TouchableWithoutFeedback onPress={() => {}}>
+                            <Animated.View
+                                style={[styles.modalContent, { height: modalHeight }]}
                             >
-                                <View style={styles.dragHeaderArea} {...panResponder.panHandlers}>
-                                    <View style={styles.dragIndicator} />
-                                    <Text style={styles.title}>
-                                        {isEditing ? "Editar agendamento" : "Novo agendamento"}
-                                    </Text>
-                                    <Text style={styles.dateLabel}>
-                                        {formatDateFull(dateToKey(date))}
-                                    </Text>
-                                </View>
-
-                                <ScrollView
-                                    style={styles.scrollArea}
-                                    contentContainerStyle={styles.scrollContainer}
-                                    showsVerticalScrollIndicator={false}
+                                <KeyboardAvoidingView
+                                    behavior={Platform.OS === "ios" ? "padding" : undefined}
+                                    style={{ flex: 1 }}
                                 >
-                                    <Field
-                                        label="Cliente"
-                                        value={client?.label}
-                                        placeholder="Selecionar cliente"
-                                        onPress={() => setPickerOpen("client")}
-                                    />
-
-                                    <Field
-                                        label="Profissional"
-                                        value={staff?.label}
-                                        placeholder="Selecionar profissional"
-                                        onPress={() => setPickerOpen("staff")}
-                                    />
-
-                                    <Field
-                                        label="Serviço"
-                                        value={service?.label}
-                                        placeholder="Selecionar serviço"
-                                        onPress={() => setPickerOpen("service")}
-                                    />
-
-                                    <Field
-                                        label="Data"
-                                        value={date.toLocaleDateString("pt-BR")}
-                                        onPress={() => setTimePicker("date")}
-                                    />
-
-                                    <View style={styles.row}>
-                                        <View style={{ flex: 1, marginRight: 8 }}>
-                                            <Field
-                                                label="Início"
-                                                value={formatTime(startTime.toISOString())}
-                                                onPress={() => setTimePicker("start")}
-                                            />
-                                        </View>
-                                        <View style={{ flex: 1, marginLeft: 8 }}>
-                                            <Field
-                                                label="Fim"
-                                                value={formatTime(endTime.toISOString())}
-                                                onPress={() => setTimePicker("end")}
-                                            />
-                                        </View>
+                                    <View style={styles.dragHeaderArea} {...panResponder.panHandlers}>
+                                        <View style={styles.dragIndicator} />
+                                        <Text style={styles.title}>
+                                            {isEditing ? "Editar agendamento" : "Novo agendamento"}
+                                        </Text>
+                                        <Text style={styles.dateLabel}>
+                                            {formatDateFull(dateToKey(date))}
+                                        </Text>
                                     </View>
 
-                                    <Text style={styles.label}>Observações</Text>
-                                    <TextInput
-                                        style={[styles.input, { height: 80, textAlignVertical: "top" }]}
-                                        multiline
-                                        value={notes}
-                                        onChangeText={setNotes}
-                                        placeholder="Opcional"
-                                        placeholderTextColor="#999"
-                                    />
-
-                                    <TouchableOpacity
-                                        style={styles.submitButton}
-                                        onPress={handleSubmit}
-                                        disabled={submitting}
+                                    <ScrollView
+                                        style={styles.scrollArea}
+                                        contentContainerStyle={styles.scrollContainer}
+                                        showsVerticalScrollIndicator={false}
                                     >
-                                        {submitting ? (
-                                            <ActivityIndicator color="#fff" />
-                                        ) : (
-                                            <Text style={styles.submitButtonText}>
-                                                {isEditing ? "Salvar alterações" : "Criar agendamento"}
-                                            </Text>
-                                        )}
-                                    </TouchableOpacity>
+                                        <Field
+                                            label="Cliente"
+                                            value={client?.label}
+                                            placeholder="Selecionar cliente"
+                                            onPress={() => setPickerOpen("client")}
+                                        />
 
-                                    <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
-                                        <Text style={styles.cancelButtonText}>Cancelar</Text>
-                                    </TouchableOpacity>
-                                </ScrollView>
-                            </KeyboardAvoidingView>
-                        </Animated.View>
-                    </TouchableWithoutFeedback>
-                </View>
-            </TouchableWithoutFeedback>
+                                        <Field
+                                            label="Profissional"
+                                            value={staff?.label}
+                                            placeholder="Selecionar profissional"
+                                            onPress={() => setPickerOpen("staff")}
+                                        />
+
+                                        <Field
+                                            label="Serviço"
+                                            value={service?.label}
+                                            placeholder="Selecionar serviço"
+                                            onPress={() => setPickerOpen("service")}
+                                        />
+
+                                        <Field
+                                            label="Data"
+                                            value={date.toLocaleDateString("pt-BR")}
+                                            onPress={() => setTimePicker("date")}
+                                        />
+
+                                        <View style={styles.row}>
+                                            <View style={{ flex: 1, marginRight: 8 }}>
+                                                <Field
+                                                    label="Início"
+                                                    value={formatTime(startTime.toISOString())}
+                                                    onPress={() => setTimePicker("start")}
+                                                />
+                                            </View>
+                                            <View style={{ flex: 1, marginLeft: 8 }}>
+                                                <Field
+                                                    label="Fim"
+                                                    value={formatTime(endTime.toISOString())}
+                                                    onPress={() => setTimePicker("end")}
+                                                />
+                                            </View>
+                                        </View>
+
+                                        <Text style={styles.label}>Observações</Text>
+                                        <TextInput
+                                            style={[styles.input, { height: 80, textAlignVertical: "top" }]}
+                                            multiline
+                                            value={notes}
+                                            onChangeText={setNotes}
+                                            placeholder="Opcional"
+                                            placeholderTextColor={colors.placeholder}
+                                        />
+
+                                        <TouchableOpacity
+                                            style={styles.submitButton}
+                                            onPress={handleSubmit}
+                                            disabled={submitting}
+                                        >
+                                            {submitting ? (
+                                                <ActivityIndicator color={colors.white} />
+                                            ) : (
+                                                <Text style={styles.submitButtonText}>
+                                                    {isEditing ? "Salvar alterações" : "Criar agendamento"}
+                                                </Text>
+                                            )}
+                                        </TouchableOpacity>
+
+                                        <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
+                                            <Text style={styles.cancelButtonText}>Cancelar</Text>
+                                        </TouchableOpacity>
+                                    </ScrollView>
+                                </KeyboardAvoidingView>
+                            </Animated.View>
+                        </TouchableWithoutFeedback>
+                    </View>
+                </TouchableWithoutFeedback>
+
+                {/* iOS: seletor fixo no rodapé da tela, acima do formulário.
+                    Tocar fora dele (no fundo) fecha só o seletor, não o modal. */}
+                {timePicker && Platform.OS === "ios" && (
+                    <View style={styles.pickerLayer} pointerEvents="box-none">
+                        <TouchableWithoutFeedback onPress={() => setTimePicker(null)}>
+                            <View style={styles.pickerBackdrop} />
+                        </TouchableWithoutFeedback>
+
+                        <View style={styles.iosPickerWrapper}>
+                            <View style={styles.iosPickerHeader}>
+                                <TouchableOpacity onPress={() => setTimePicker(null)}>
+                                    <Text style={styles.iosPickerDone}>Concluir</Text>
+                                </TouchableOpacity>
+                            </View>
+
+                            <View style={styles.pickerContainer}>
+                                <DateTimePicker
+                                    value={pickerValue}
+                                    mode={timePicker === "date" ? "date" : "time"}
+                                    is24Hour={true}
+                                    display="spinner"
+                                    locale="pt-BR"
+                                    textColor={colors.black}
+                                    themeVariant="light"
+                                    onChange={handlePickerChange}
+                                    style={styles.dateTimePicker}
+                                />
+                            </View>
+                        </View>
+                    </View>
+                )}
+
+                {/* Android: o picker nativo abre como diálogo próprio */}
+                {timePicker && Platform.OS === "android" && (
+                    <DateTimePicker
+                        value={pickerValue}
+                        mode={timePicker === "date" ? "date" : "time"}
+                        is24Hour={true}
+                        display="default"
+                        onChange={handlePickerChange}
+                    />
+                )}
+            </View>
 
             <SelectModal
                 visible={pickerOpen === "client"}
@@ -379,45 +449,21 @@ export default function AppointmentFormModal({
                 }}
                 onClose={() => setPickerOpen(null)}
             />
-
-            {timePicker && (
-                <View style={Platform.OS === "ios" ? styles.iosPickerWrapper : undefined}>
-                    {Platform.OS === "ios" && (
-                        <View style={styles.iosPickerHeader}>
-                            <TouchableOpacity onPress={() => setTimePicker(null)}>
-                                <Text style={styles.iosPickerDone}>Concluir</Text>
-                            </TouchableOpacity>
-                        </View>
-                    )}
-
-                    <View style={styles.pickerContainer}>
-                        <DateTimePicker
-                            value={pickerValue}
-                            mode={timePicker === "date" ? "date" : "time"}
-                            is24Hour={true}
-                            display={Platform.OS === "ios" ? "spinner" : "default"}
-                            textColor="#000000"
-                            themeVariant="light"
-                            onChange={handlePickerChange}
-                            onValueChange={handlePickerChange}
-                            onDismiss={() => setTimePicker(null)}
-                            style={styles.dateTimePicker}
-                        />
-                    </View>
-                </View>
-            )}
         </Modal>
     );
 }
 
 const styles = StyleSheet.create({
+    modalRoot: {
+        flex: 1,
+    },
     modalOverlay: {
         flex: 1,
-        backgroundColor: "rgba(0, 0, 0, 0.4)",
+        backgroundColor: colors.overlay,
         justifyContent: "flex-end",
     },
     modalContent: {
-        backgroundColor: "#fff",
+        backgroundColor: colors.background,
         borderTopLeftRadius: 20,
         borderTopRightRadius: 20,
         width: "100%",
@@ -425,15 +471,16 @@ const styles = StyleSheet.create({
     },
     dragHeaderArea: {
         paddingHorizontal: 20,
-        paddingTop: 12,
-        backgroundColor: "#fff",
+        paddingTop: 16,
+        paddingBottom: 4,
+        backgroundColor: colors.background,
         borderTopLeftRadius: 20,
         borderTopRightRadius: 20,
     },
     dragIndicator: {
-        width: 44,
-        height: 5,
-        backgroundColor: "#ccc",
+        width: 64,
+        height: 6,
+        backgroundColor: colors.handle,
         borderRadius: 3,
         alignSelf: "center",
         marginBottom: 16,
@@ -449,48 +496,48 @@ const styles = StyleSheet.create({
         fontSize: 22,
         fontWeight: "bold",
         marginBottom: 4,
-        color: "#333",
+        color: colors.textPrimary,
     },
     dateLabel: {
         fontSize: 16,
-        color: "#666",
+        color: colors.textSecondary,
         marginBottom: 12,
         textTransform: "capitalize",
     },
     label: {
         fontSize: 14,
         fontWeight: "bold",
-        color: "#333",
+        color: colors.textPrimary,
         marginBottom: 6,
     },
     input: {
         borderWidth: 1,
-        borderColor: "#ccc",
+        borderColor: colors.border,
         borderRadius: 8,
         padding: 12,
-        backgroundColor: "#fff",
+        backgroundColor: colors.inputBackground,
         justifyContent: "center",
     },
     inputValue: {
-        color: "#000",
+        color: colors.black,
         fontSize: 16,
     },
     inputPlaceholder: {
-        color: "#999",
+        color: colors.placeholder,
         fontSize: 16,
     },
     row: {
         flexDirection: "row",
     },
     submitButton: {
-        backgroundColor: "#D1779F",
+        backgroundColor: colors.primary,
         padding: 16,
         borderRadius: 8,
         alignItems: "center",
         marginTop: 24,
     },
     submitButtonText: {
-        color: "#fff",
+        color: colors.white,
         fontWeight: "bold",
         fontSize: 16,
     },
@@ -500,30 +547,40 @@ const styles = StyleSheet.create({
         marginTop: 8,
     },
     cancelButtonText: {
-        color: "#999",
+        color: colors.textMuted,
         fontSize: 16,
     },
-    iosPickerWrapper: {
-        position: "absolute",
-        bottom: 0,
-        left: 0,
-        right: 0,
-        backgroundColor: "#ffffff",
-        borderTopWidth: 1,
-        borderTopColor: "#e3e3e3",
+
+    // Seletor de data/hora (iOS)
+    pickerLayer: {
+        ...StyleSheet.absoluteFillObject,
+        justifyContent: "flex-end",
         zIndex: 999,
+        elevation: 999,
+    },
+    pickerBackdrop: {
+        ...StyleSheet.absoluteFillObject,
+    },
+    iosPickerWrapper: {
+        backgroundColor: colors.white,
+        borderTopWidth: 1,
+        borderTopColor: colors.borderLight,
+        borderTopLeftRadius: 16,
+        borderTopRightRadius: 16,
+        overflow: "hidden",
+        paddingBottom: IOS_SAFE_BOTTOM,
     },
     iosPickerHeader: {
         flexDirection: "row",
         justifyContent: "flex-end",
         padding: 12,
-        backgroundColor: "#f9f9f9",
+        backgroundColor: colors.surfaceMuted,
         borderBottomWidth: 1,
-        borderBottomColor: "#eee",
+        borderBottomColor: colors.divider,
         width: "100%",
     },
     iosPickerDone: {
-        color: "#D1779F",
+        color: colors.primary,
         fontWeight: "bold",
         fontSize: 16,
     },
@@ -531,10 +588,10 @@ const styles = StyleSheet.create({
         width: "100%",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#ffffff",
-        paddingBottom: 20,
+        backgroundColor: colors.white,
     },
     dateTimePicker: {
         width: "100%",
+        height: 216,
     },
 });

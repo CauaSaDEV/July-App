@@ -15,7 +15,7 @@ async function getStoredToken() {
 }
 
 const api = axios.create({
-  baseURL: "https://agenda.magicstats.com.br/api/",
+  baseURL: "https://agenda-julycruz.onrender.com/",
   timeout: 60000,
 });
 

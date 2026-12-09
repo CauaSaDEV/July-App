@@ -123,6 +123,7 @@ export default function Login() {
           <Text style={styles.label}>E-mail</Text>
           <TextInput
             style={styles.input}
+            placeholderTextColor= "#777777"
             placeholder="seu@email.com"
             keyboardType="email-address"
             autoCapitalize="none"
@@ -135,6 +136,7 @@ export default function Login() {
           <View style={styles.passwordContainer}>
             <TextInput
               style={styles.passwordInput}
+              placeholderTextColor= "#777777"
               placeholder="********"
               secureTextEntry={!showValues}
               value={password}

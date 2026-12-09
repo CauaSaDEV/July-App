@@ -12,24 +12,20 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
-import { createClient, updateClient } from "../services/clients";
+import { useClients } from "../hooks/useClients";
 
 const COLORS = {
-  // marca
   primary: "#B76E79",
   dark: "#B76E79",
   accent: "#B76E79",
 
-  // superfícies
   white: "#F5F0E6",
   card: "#FFFFFF",
 
-  // textos
   text: "#333333",
   textMuted: "#030303",
   placeholder: "#A09E9E",
 
-  // bordas
   border: "#EEEEEE",
 };
 
@@ -54,10 +50,8 @@ function formatPhone(value) {
 const PHONE_REGEX = /^\(\d{2}\)\s9?\d{4}-\d{4}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/**
- * @param {object|null} client cliente a editar; null = criação
- */
 export default function ClientFormModal({ visible, client, onClose, onSaved }) {
+  const { createClient, updateClient } = useClients();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -69,7 +63,7 @@ export default function ClientFormModal({ visible, client, onClose, onSaved }) {
   useEffect(() => {
     if (!visible) return;
     setName(client?.name ?? "");
-    setPhone(formatPhone(client?.phone ?? "")); // Aplica a máscara nos dados já existentes ao editar
+    setPhone(formatPhone(client?.phone ?? ""));
     setEmail(client?.email ?? "");
     setNotes(client?.notes ?? "");
   }, [visible, client]);
@@ -82,13 +76,11 @@ export default function ClientFormModal({ visible, client, onClose, onSaved }) {
 
     const cleanPhone = phone.trim();
 
-    // Corrigido a sintaxe do Alert
     if (!cleanPhone) {
       Alert.alert("Atenção", "Informe o telefone do cliente.");
       return;
     }
 
-    // Validação do formato formatado (XX) XXXXX-XXXX ou (XX) XXXX-XXXX
     if (!PHONE_REGEX.test(cleanPhone)) {
       Alert.alert("Atenção", "Informe um número de telefone válido com DDD (Ex: (71) 99999-9999).");
       return;
@@ -117,7 +109,6 @@ export default function ClientFormModal({ visible, client, onClose, onSaved }) {
       onSaved();
       onClose();
     } catch (err) {
-      // erro já mostrado pelo interceptor global em src/services/api.js
     } finally {
       setSubmitting(false);
     }
@@ -210,7 +201,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 8,
   },
-  submitButtonText: { color: COLORS.white, fontWeight: "bold", fontSize: 16 },
+  submitButtonText: { color: COLORS.card, fontWeight: "bold", fontSize: 16 },
   cancelButton: { alignItems: "center", padding: 14, marginTop: 8 },
   cancelButtonText: { color: COLORS.textMuted, fontSize: 14 },
 });

@@ -1,9 +1,7 @@
 const NO_STAFF_LABEL = "Sem funcionário";
 const NO_SERVICE_LABEL = "Serviço não informado";
 
-/**
- * Valor líquido de um registro financeiro (mesma regra do PendingPaymentSection).
- */
+
 export function getRecordAmount(record) {
   if (record?.finalAmount != null) {
     return Number(record.finalAmount) || 0;
@@ -24,7 +22,6 @@ export function getServiceName(record) {
 }
 
 /**
- * Ordem decrescente por valor; empate resolvido em ordem alfabética (pt-BR).
  * @param {{ label: string, value: number }[]} items
  */
 export function sortDistribution(items) {
@@ -35,9 +32,7 @@ export function sortDistribution(items) {
   );
 }
 
-/**
- * Agrupa registros por rótulo somando `getValue` (padrão: conta 1 por registro).
- */
+
 export function groupRecords(records, getLabel, getValue = () => 1) {
   const grouped = new Map();
 
@@ -48,7 +43,6 @@ export function groupRecords(records, getLabel, getValue = () => 1) {
 
   const items = [...grouped].map(([label, value]) => ({
     label,
-    // evita sujeira de ponto flutuante ao somar centavos
     value: Math.round(value * 100) / 100,
   }));
 
@@ -60,9 +54,7 @@ export function sumValues(items) {
   return Math.round(total * 100) / 100;
 }
 
-/**
- * Monta as três séries do dashboard a partir dos registros PAGOS do período.
- */
+
 export function buildDashboardData(paidRecords) {
   const records = Array.isArray(paidRecords) ? paidRecords : [];
 
@@ -75,7 +67,6 @@ export function buildDashboardData(paidRecords) {
     byStaffAmount,
     byService,
     totalCount: records.length,
-    // soma das barras, para o total sempre bater com o gráfico
     totalAmount: sumValues(byStaffAmount),
   };
 }

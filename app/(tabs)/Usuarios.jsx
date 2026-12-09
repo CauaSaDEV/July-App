@@ -4,7 +4,7 @@ import { useAuth } from "../../src/hooks/useAuth";
 import { useUsers } from "../../src/hooks/UseUser";
 import { activateUser, deactivateUser } from "../../src/services/users";
 import SearchableList from "../../src/components/SearchableList";
-import UserFormModal from "../../src/components/UseFormModal";
+import UserFormModal from "../../src/components/UserFormModal";
 import ResetPasswordModal from "../../src/components/ResetPasswordModal";
 import { colorFromString } from "../../src/utils/randomColor";
 

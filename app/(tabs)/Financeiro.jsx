@@ -16,18 +16,8 @@ import {
 } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import {
-  getFinanceRecords,
-  getFinanceSummary,
-} from "../../src/services/finance";
-import {
-  getExpensesSummary,
-  getExpenseEntries,
-  createExpenseEntry,
-  cancelExpenseEntry,
-  getExpenseCategories,
-  createExpenseCategory,
-} from "../../src/services/expenses";
+import { useFinanceDashboard } from "../../src/hooks/useFinanceDashboard";
+import { useExpenses } from "../../src/hooks/useExpenses";
 import PendingPaymentsSection from "../../src/components/PendingPaymentSection";
 import MetricPage from "../../src/components/MetricPage";
 import { formatCurrency } from "../../src/utils/date";
@@ -51,7 +41,6 @@ const COLORS = {
   white: "#FFFFFF",
   emptyBackground: "#FDFDFD",
 
-  
   monthPickerBackground: "#E8DFD3",
   monthPickerBorder: "#EEEEEE",
   monthPickerText: "#B76E79",
@@ -63,9 +52,8 @@ const COLORS = {
 
   green: "#4CAF50",
   orange: "#E67E22",
-  red: "#D9534F",
+  red: "#DC2626",
 
- 
   placeholder: "#999999",
   iconMuted: "#CCCCCC",
   shadow: "#000000",
@@ -152,17 +140,38 @@ function parseValor(texto) {
 }
 
 export default function Financeiro() {
-  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const [selectedDate, setSelectedDate] = useState(() => new Date());
 
-  const [paidRecords, setPaidRecords] = useState([]);
-  const [summary, setSummary] = useState(null);
+  // Dados e ações vêm dos hooks; a tela não conhece os services.
+  const {
+    paidRecords,
+    summary,
+    loading: dashboardLoading,
+    refetch: refetchDashboard,
+  } = useFinanceDashboard(selectedDate);
 
-  // Despesas
-  const [expenseSummary, setExpenseSummary] = useState(null);
-  const [expenseEntries, setExpenseEntries] = useState([]);
+  const {
+    expenseSummary,
+    expenseEntries,
+    categories,
+    loading: expensesLoading,
+    saving,
+    loadExpenses,
+    loadCategories,
+    addCategory: createCategory,
+    createExpense,
+    cancelExpense: cancelExpenseById,
+  } = useExpenses(selectedDate);
+
+  const loading = dashboardLoading || expensesLoading;
+
+  // Recarrega tudo da tela (financeiro + despesas)
+  const loadFinance = useCallback(
+    () => Promise.all([refetchDashboard(), loadExpenses()]),
+    [refetchDashboard, loadExpenses],
+  );
 
   const [showValues, setShowValues] = useState(true);
   const [pageIndex, setPageIndex] = useState(0);
@@ -170,8 +179,6 @@ export default function Financeiro() {
   const [mainTab, setMainTab] = useState("carteira");
 
   const [modalVisible, setModalVisible] = useState(false);
-  const [categories, setCategories] = useState([]);
-  const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     title: "",
     amount: "",
@@ -199,57 +206,6 @@ export default function Financeiro() {
       selectedDate.getFullYear() === now.getFullYear();
 
     return `${isCurrentMonth ? "Este mês" : "Mês selecionado"} · ${month}`;
-  }, [selectedDate]);
-
-  const loadFinance = useCallback(async () => {
-    try {
-      setLoading(true);
-
-      const year = selectedDate.getFullYear();
-      const month = selectedDate.getMonth();
-      const start = new Date(year, month, 1, 0, 0, 0).toISOString();
-      const end = new Date(year, month + 1, 0, 23, 59, 59).toISOString();
-
-      const [
-        paidResponse,
-        summaryResponse,
-        expSummaryResponse,
-        expEntriesResponse,
-      ] = await Promise.all([
-        getFinanceRecords({
-          status: "PAID",
-          receivedStart: start,
-          receivedEnd: end,
-          start,
-          end,
-        }),
-        getFinanceSummary(start, end),
-        getExpensesSummary(start, end),
-        getExpenseEntries({ start, end }),
-      ]);
-
-      setPaidRecords(
-        Array.isArray(paidResponse)
-          ? paidResponse.filter((r) => r?.paymentStatus === "PAID")
-          : [],
-      );
-      setSummary(summaryResponse || null);
-      setExpenseSummary(expSummaryResponse || null);
-      setExpenseEntries(
-        Array.isArray(expEntriesResponse) ? expEntriesResponse : [],
-      );
-    } catch (error) {
-      console.log(
-        "[Financeiro] Erro ao carregar financeiro:",
-        error?.response?.data || error,
-      );
-      setPaidRecords([]);
-      setSummary(null);
-      setExpenseSummary(null);
-      setExpenseEntries([]);
-    } finally {
-      setLoading(false);
-    }
   }, [selectedDate]);
 
   useFocusEffect(
@@ -405,20 +361,14 @@ export default function Financeiro() {
       newCategory: "",
     });
     setModalVisible(true);
-    try {
-      const cats = await getExpenseCategories({ active: true });
-      setCategories(Array.isArray(cats) ? cats : []);
-    } catch (e) {
-      setCategories([]);
-    }
+    await loadCategories();
   }
 
   async function addCategory() {
     const name = form.newCategory.trim();
     if (!name) return;
     try {
-      const created = await createExpenseCategory({ name });
-      setCategories((prev) => [...prev, created]);
+      const created = await createCategory({ name });
       setForm((f) => ({ ...f, categoryId: created.id, newCategory: "" }));
     } catch (e) {
       notify("Erro", "Não foi possível criar a categoria.");
@@ -432,33 +382,25 @@ export default function Financeiro() {
       return notify("Atenção", "Informe um valor válido.");
     if (!form.categoryId) return notify("Atenção", "Escolha uma categoria.");
 
-    const now = selectedDate;
-    setSaving(true);
     try {
-      await createExpenseEntry({
-        categoryId: form.categoryId,
-        title: form.title.trim(),
+      await createExpense({
+        title: form.title,
         amount,
-        discount: 0,
+        categoryId: form.categoryId,
         paymentMethod: form.paymentMethod,
-        paymentStatus: "PAID",
-        occurredAt: now.toISOString(),
-        competenceMonth: now.getMonth() + 1,
-        competenceYear: now.getFullYear(),
+        date: selectedDate,
       });
       setModalVisible(false);
       loadFinance();
     } catch (e) {
       notify("Erro", "Não foi possível salvar a despesa.");
-    } finally {
-      setSaving(false);
     }
   }
 
   function cancelExpense(item) {
     confirmar("Cancelar despesa", `Cancelar "${item.title}"?`, async () => {
       try {
-        await cancelExpenseEntry(item.id);
+        await cancelExpenseById(item.id);
         loadFinance();
       } catch (e) {
         notify("Erro", "Não foi possível cancelar a despesa.");

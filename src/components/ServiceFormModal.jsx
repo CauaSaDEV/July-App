@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 8,
   },
-  submitButtonText: { color: COLORS.white, fontWeight: "bold", fontSize: 16 },
+  submitButtonText: { color: COLORS.card, fontWeight: "bold", fontSize: 16 },
   cancelButton: { alignItems: "center", padding: 14, marginTop: 8 },
   cancelButtonText: { color: COLORS.textMuted, fontSize: 14 },
 });

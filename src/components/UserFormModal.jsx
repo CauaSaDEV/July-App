@@ -14,6 +14,27 @@ import {
 } from "react-native";
 import { createUser } from "../services/users";
 
+const COLORS = {
+  primary: "#B76E79",
+  primaryDark: "#B76E79",
+  primaryMedium: "#B76E79",
+  primaryLight: "#FAF0F5",
+  primarySurface: "#FAF0F5",
+
+  buttonBg: "#B76E79",
+  buttonText: "#FFFFFF",
+
+  background: "#F5F0E6",
+  border: "#DDD",
+
+  textPrimary: "#333333",
+  textSecondary: "#666666",
+  textMuted: "#777777",
+  textPlaceholder: "#999999",
+  inputText: "#000000",
+  white: "#FFFFFF",
+};
+
 const ROLES = [
   { value: "STAFF", label: "Funcionário(a)" },
   { value: "MANAGER", label: "Gerente" },
@@ -88,9 +109,13 @@ export default function UserFormModal({ visible, onClose, onSaved }) {
           <Text style={styles.title}>Novo usuário</Text>
 
           <Text style={styles.label}>Nome</Text>
-          <TextInput style={styles.input} value={name} onChangeText={setName}
-           placeholder="Nome completo"
-            placeholderTextColor="#bebebe" />
+          <TextInput
+            style={styles.input}
+            value={name}
+            onChangeText={setName}
+            placeholder="Nome completo"
+            placeholderTextColor={COLORS.textPlaceholder}
+          />
 
           <Text style={styles.label}>E-mail</Text>
           <TextInput
@@ -99,8 +124,7 @@ export default function UserFormModal({ visible, onClose, onSaved }) {
             onChangeText={setEmail}
             placeholder="usuario@salon.local"
             keyboardType="email-address"
-            placeholderTextColor="#bebebe"
-
+            placeholderTextColor={COLORS.textPlaceholder}
             autoCapitalize="none"
           />
 
@@ -112,7 +136,7 @@ export default function UserFormModal({ visible, onClose, onSaved }) {
                 value={password}
                 onChangeText={setPassword}
                 placeholder="Mínimo 6 caracteres"
-                placeholderTextColor="#bebebe"
+                placeholderTextColor={COLORS.textPlaceholder}
                 secureTextEntry
                 autoCapitalize="none"
               />
@@ -121,15 +145,21 @@ export default function UserFormModal({ visible, onClose, onSaved }) {
 
           <Text style={styles.label}>Perfil</Text>
           <View style={styles.roleRow}>
-            {ROLES.map((r) => (
-              <TouchableOpacity
-                key={r.value}
-                style={[styles.roleOption, role === r.value && styles.roleOptionActive]}
-                onPress={() => setRole(r.value)}
-              >
-                <Text style={[styles.roleText, role === r.value && styles.roleTextActive]}>{r.label}</Text>
-              </TouchableOpacity>
-            ))}
+            {ROLES.map((r) => {
+              const isSelected = role === r.value;
+              return (
+                <TouchableOpacity
+                  key={r.value}
+                  style={[styles.roleOption, isSelected && styles.roleOptionActive]}
+                  onPress={() => setRole(r.value)}
+                  activeOpacity={0.8}
+                >
+                  <Text style={[styles.roleText, isSelected && styles.roleTextActive]}>
+                    {r.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
           {role === "STAFF" && (
             <Text style={styles.hint}>
@@ -137,11 +167,25 @@ export default function UserFormModal({ visible, onClose, onSaved }) {
             </Text>
           )}
 
-          <TouchableOpacity style={styles.submitButton} onPress={handleSubmit} disabled={submitting}>
-            {submitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitButtonText}>Criar usuário</Text>}
+          <TouchableOpacity
+            style={styles.submitButton}
+            onPress={handleSubmit}
+            disabled={submitting}
+            activeOpacity={0.85}
+          >
+            {submitting ? (
+              <ActivityIndicator color={COLORS.buttonText} />
+            ) : (
+              <Text style={styles.submitButtonText}>Criar usuário</Text>
+            )}
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
+          <TouchableOpacity
+            style={styles.cancelButton}
+            onPress={onClose}
+            disabled={submitting}
+            activeOpacity={0.85}
+          >
             <Text style={styles.cancelButtonText}>Cancelar</Text>
           </TouchableOpacity>
         </ScrollView>
@@ -151,41 +195,90 @@ export default function UserFormModal({ visible, onClose, onSaved }) {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 20, paddingTop: 60, backgroundColor: "#fff", flexGrow: 1 },
-  title: { fontSize: 22, fontWeight: "bold", color: "#9E7B92", marginBottom: 20 },
-  label: { fontSize: 13, color: "#CE9DBB", marginBottom: 6, fontWeight: "600" },
+  container: {
+    padding: 20,
+    paddingTop: 60,
+    backgroundColor: COLORS.background,
+    flexGrow: 1,
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: "bold",
+    color: COLORS.primaryDark,
+    marginBottom: 20,
+  },
+  label: {
+    fontSize: 13,
+    color: COLORS.primaryDark,
+    marginBottom: 6,
+    fontWeight: "600",
+  },
   input: {
     borderWidth: 1,
-    borderColor: "#eee",
+    borderColor: COLORS.border,
     borderRadius: 12,
     padding: 14,
-    backgroundColor: "#f9f9f9",
+    backgroundColor: COLORS.white,
     fontSize: 15,
-    color: "#333",
+    color: COLORS.inputText,
     marginBottom: 16,
   },
-  roleRow: { flexDirection: "row", gap: 12, marginBottom: 8 },
-  hint: { fontSize: 12, color: "#888", lineHeight: 17, marginTop: 4 },
+  roleRow: {
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 8,
+  },
+  hint: {
+    fontSize: 12,
+    color: COLORS.textSecondary,
+    lineHeight: 17,
+    marginTop: 4,
+  },
   roleOption: {
     flex: 1,
     padding: 14,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#eee",
-    backgroundColor: "#f9f9f9",
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.white,
     alignItems: "center",
   },
-  roleOptionActive: { backgroundColor: "#f4c5e9", borderColor: "#D1779F" },
-  roleText: { color: "#888", fontWeight: "600" },
-  roleTextActive: { color: "#9E7B92" },
+  roleOptionActive: {
+    backgroundColor: COLORS.buttonBg,
+    borderColor: COLORS.buttonBg,
+  },
+  roleText: {
+    color: COLORS.textSecondary,
+    fontWeight: "600",
+  },
+  roleTextActive: {
+    color: COLORS.buttonText,
+    fontWeight: "bold",
+  },
   submitButton: {
-    backgroundColor: "#D1779F",
+    backgroundColor: COLORS.buttonBg,
     borderRadius: 15,
     padding: 16,
     alignItems: "center",
     marginTop: 16,
   },
-  submitButtonText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
-  cancelButton: { alignItems: "center", padding: 14, marginTop: 8 },
-  cancelButtonText: { color: "#999", fontSize: 14 },
+  submitButtonText: {
+    color: COLORS.buttonText,
+    fontWeight: "bold",
+    fontSize: 16,
+  },
+  cancelButton: {
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 15,
+    alignItems: "center",
+    padding: 14,
+    marginTop: 10,
+  },
+  cancelButtonText: {
+    color: COLORS.textMuted,
+    fontWeight: "600",
+    fontSize: 14,
+  },
 });

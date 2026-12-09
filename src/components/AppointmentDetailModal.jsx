@@ -12,20 +12,47 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { formatTime } from "../utils/date";
 
+const COLORS = {
+  primary: "#B76E79",
+  primaryDark: "#B76E79",
+  primaryMedium: "#B76E79",
+  primaryLight: "#FAF0F5",
+  primarySurface: "#FAF0F5",
+
+  buttonBg: "#B76E79",
+  buttonText: "#FFFFFF",
+
+  statusScheduled: "#B76E79",
+  statusDone: "#4CAF50",
+  statusCanceled: "#888888",
+  danger: "#DC2626",
+
+  background: "#F5F0E6",
+  overlay: "rgba(0, 0, 0, 0.5)",
+  border: "#DDD",
+
+  textPrimary: "#222222",
+  textSecondary: "#333333",
+  textMuted: "#666666",
+  textCancel: "#777777",
+  white: "#FFFFFF",
+  shadow: "#000000",
+};
+
 const STATUS_CONFIG = {
   SCHEDULED: {
     label: "Agendado",
-    color: "#CE9DBB",
+    color: COLORS.statusScheduled,
     icon: "calendar-outline",
   },
   DONE: {
     label: "Concluído",
-    color: "#4CAF50",
+    color: COLORS.statusDone,
     icon: "checkmark-circle-outline",
   },
   CANCELED: {
     label: "Cancelado",
-    color: "#888888",
+    color: COLORS.statusCanceled,
     icon: "close-circle-outline",
   },
 };
@@ -44,7 +71,7 @@ export default function AppointmentDetailModal({
 
   const statusInfo = STATUS_CONFIG[appointment.status] ?? {
     label: appointment.status,
-    color: "#888888",
+    color: COLORS.statusCanceled,
     icon: "information-circle-outline",
   };
 
@@ -119,7 +146,7 @@ export default function AppointmentDetailModal({
               disabled={loading}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
-              <Ionicons name="close" size={22} color="#999" />
+              <Ionicons name="close" size={22} color={COLORS.textMuted} />
             </TouchableOpacity>
           </View>
 
@@ -160,14 +187,15 @@ export default function AppointmentDetailModal({
                 style={[styles.editButton, loading && styles.disabledButton]}
                 onPress={() => onEdit?.(appointment)}
                 disabled={loading}
+                activeOpacity={0.85}
               >
                 <Ionicons
                   name="create-outline"
                   size={18}
-                  color="#fff"
+                  color={COLORS.buttonText}
                   style={styles.cancelIcon}
                 />
-                <Text style={styles.cancelButtonText}>Editar agendamento</Text>
+                <Text style={styles.editButtonText}>Editar agendamento</Text>
               </TouchableOpacity>
             )}
 
@@ -176,15 +204,16 @@ export default function AppointmentDetailModal({
                 style={[styles.cancelButton, loading && styles.disabledButton]}
                 onPress={confirmCancel}
                 disabled={loading}
+                activeOpacity={0.85}
               >
                 {loading ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator color={COLORS.white} />
                 ) : (
                   <>
                     <Ionicons
                       name="trash-outline"
                       size={18}
-                      color="#fff"
+                      color={COLORS.white}
                       style={styles.cancelIcon}
                     />
                     <Text style={styles.cancelButtonText}>
@@ -199,6 +228,7 @@ export default function AppointmentDetailModal({
               style={styles.closeButton}
               onPress={handleSafeClose}
               disabled={loading}
+              activeOpacity={0.85}
             >
               <Text style={styles.closeButtonText}>Fechar</Text>
             </TouchableOpacity>
@@ -213,7 +243,12 @@ export default function AppointmentDetailModal({
 function DetailRow({ icon, text, bold = false }) {
   return (
     <View style={styles.detailRow}>
-      <Ionicons name={icon} size={16} color="#9E7B92" style={styles.detailIcon} />
+      <Ionicons
+        name={icon}
+        size={16}
+        color={COLORS.primaryDark}
+        style={styles.detailIcon}
+      />
       <Text style={[styles.detailText, bold && styles.detailTextBold]}>
         {text}
       </Text>
@@ -227,16 +262,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     padding: 16,
-    backgroundColor: "rgba(0, 0, 0, 0.45)",
+    backgroundColor: COLORS.overlay,
   },
   card: {
-    backgroundColor: "#ffffff",
-    padding: 16,
+    backgroundColor: COLORS.background,
+    padding: 20,
     width: "100%",
     maxWidth: 400,
     borderRadius: 20,
     elevation: 5,
-    shadowColor: "#000",
+    shadowColor: COLORS.shadow,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.15,
     shadowRadius: 10,
@@ -264,8 +299,8 @@ const styles = StyleSheet.create({
   clientName: {
     fontSize: 20,
     fontWeight: "bold",
-    color: "#222222",
-    marginBottom: 8,
+    color: COLORS.primaryDark,
+    marginBottom: 10,
   },
   detailsList: {
     marginBottom: 8,
@@ -280,30 +315,30 @@ const styles = StyleSheet.create({
   },
   detailText: {
     fontSize: 14,
-    color: "#666666",
+    color: COLORS.textMuted,
   },
   detailTextBold: {
     fontWeight: "bold",
-    color: "#333333",
+    color: COLORS.textSecondary,
   },
   notesBox: {
     padding: 12,
     marginTop: 8,
-    backgroundColor: "#F9F6F8",
+    backgroundColor: COLORS.white,
     borderRadius: 12,
     borderLeftWidth: 3,
-    borderLeftColor: "#CE9DBB",
+    borderLeftColor: COLORS.primaryMedium,
   },
   notesText: {
     fontSize: 13,
-    color: "#666666",
+    color: COLORS.textMuted,
     fontStyle: "italic",
   },
   actionsContainer: {
     marginTop: 16,
   },
   editButton: {
-    backgroundColor: "#D1779F",
+    backgroundColor: COLORS.buttonBg,
     paddingVertical: 12,
     flexDirection: "row",
     justifyContent: "center",
@@ -311,13 +346,19 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     marginBottom: 8,
   },
+  editButtonText: {
+    color: COLORS.buttonText,
+    fontWeight: "bold",
+    fontSize: 14,
+  },
   cancelButton: {
-    backgroundColor: "#FF6B6B",
+    backgroundColor: COLORS.danger,
     paddingVertical: 12,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 14,
+    marginBottom: 8,
   },
   disabledButton: {
     opacity: 0.7,
@@ -326,17 +367,20 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   cancelButtonText: {
-    color: "#ffffff",
+    color: COLORS.white,
     fontWeight: "bold",
     fontSize: 14,
   },
   closeButton: {
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 14,
     alignItems: "center",
     paddingVertical: 12,
-    marginTop: 4,
   },
   closeButtonText: {
-    color: "#888888",
+    color: COLORS.textCancel,
     fontWeight: "bold",
     fontSize: 14,
   },
